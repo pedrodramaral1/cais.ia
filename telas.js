@@ -20,7 +20,7 @@
     estudar: 'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z', rever: 'M20 11a8 8 0 1 0-2.300 6M20 5v6h-6', praticar: 'M5 3v18M5 5h14l-6 0v6M10.500 11h5v5h-5z', hoje: 'M4 19l5-6 4 3 7-9M15 7h5v5', busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', volta: 'M15 5l-7 7 7 7', frente: 'M9 5l7 7-7 7', baixo: 'M6 9l6 6 6-6', encolher: 'M4 5h16v14H4zM9.500 5v14', lado: 'M4 5h16v14H4zM14.500 5v14', x: 'M6 6l12 12M18 6L6 18', mais: 'M12 5v14M5 12h14',
   };
   const ico = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
-  const MENU = { estudar: 'Aprender', praticar: 'Praticar', rever: 'Revisar', hoje: 'Mercado' };
+  const MENU = { estudar: 'Matérias', praticar: 'Praticar', hoje: 'Mercado' };
   const ABAS = { viagem: 'Custo', cotacoes: 'Cotações', exportar: 'Preço', cambio: 'Câmbio', carga: 'Carga', passos: 'Passo a passo' };
 
   /* ---------- dados ---------- */
@@ -247,7 +247,7 @@
 
   /* ---------- navegação ---------- */
   const raiz = () => (ABAS[aba] ? 'praticar' : { t: 'estudar', p: 'praticar' }[aba] || aba);
-  function barra() { $('#barra').innerHTML = `<div class="so marca"><b class="num">Cais</b><button data-a="encolher" aria-label="Encolher a barra">${ico('encolher')}</button></div>` + Object.entries(MENU).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === raiz() ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span>${k === 'rever' && estudo.vencidos().length ? `<em class="conta">${estudo.vencidos().length}</em>` : ''}</button>`).join('') + (raiz() === 'praticar' ? `<div class="so subs">${Object.entries(ABAS).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === aba ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('')}</div>` : ''); }
+  function barra() { $('#barra').innerHTML = `<div class="so marca"><b class="num">Cais</b><button data-a="encolher" aria-label="Encolher a barra">${ico('encolher')}</button></div>` + Object.entries(MENU).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === raiz() ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('') + (raiz() === 'praticar' ? `<div class="so subs">${Object.entries(ABAS).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === aba ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('')}</div>` : ''); }
   function atualizar() { if (aba === 'viagem') pintaViagem(); else if (aba === 'exportar') pintaExportar(); else if (aba === 'cambio') pintaCambio(true); else if (aba === 'carga') pintaCarga(); }
   function desenhar() { limpar(); limpar = () => {}; barra(); const sim = { viagem: telaViagem, cotacoes: telaCotacoes, exportar: telaExportar, cambio: telaCambio, carga: telaCarga, passos: telaPassos }[aba]; if (sim) { sim(); const v = `<button class="volta" data-ir="praticar" aria-label="Voltar para Praticar">${ico('volta')}</button>`, h = $('.pg > header h2'); if (h) h.outerHTML = `<div class="cz">${v}${h.outerHTML}</div>`; else $('.topo').insertAdjacentHTML('afterbegin', v); } else limpar = estudo.abrir(aba, arg) || (() => {}); $('#tela').scrollTop = 0; }
   // endereço: #tela ou #tela/assunto. t = tópico, p = prática

@@ -6,7 +6,7 @@ Um lugar para aprender e praticar comércio exterior: aulas curtas em etapas, ex
 Baixa a pasta e dá dois cliques em `index.html`. Não precisa instalar nada.
 
 ## Teu progresso
-Aulas feitas, revisões e operações ficam só no teu navegador. Quem abre pela primeira vez começa do zero. Trocar de navegador ou limpar os dados também começa do zero.
+Aulas feitas e operações ficam só no teu navegador. Quem abre pela primeira vez começa do zero. Trocar de navegador ou limpar os dados também começa do zero.
 
 ## O que se atualiza
 - Dólar, euro, Selic e comércio por produto vêm ao vivo do Banco Central e do Comex Stat, com a data ao lado.

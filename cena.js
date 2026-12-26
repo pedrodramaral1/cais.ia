@@ -1,5 +1,5 @@
 // O navio, em dois usos. No simulador, cada pilha é um tipo de custo e cada contêiner vale a mesma quantia.
-// Em Aprender, cada pilha é uma etapa e cada contêiner é uma aula, de baixo para cima.
+// Em Matérias, cada pilha é uma etapa e cada contêiner é uma aula, de baixo para cima.
 // Olhar de fotos noturnas de porto (Felixstowe, Antuérpia): casco quase preto, luz de sódio e reflexo comprido na água.
 window.Cena = function (cv, aoTocar, op) {
   'use strict';
