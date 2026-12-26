@@ -114,4 +114,4 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#0b0a09
 #etapa>*{pointer-events:none}#etapa .pil{pointer-events:auto}@media(max-width:899px){#etapa .aula{font-size:29px}}
 /* foto do assunto, um pouco mais escura para não brigar com o preto */
 .foto{margin:0 0 20px}.foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--sup);filter:brightness(.88) contrast(1.04)}.foto figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;font-size:15px;color:#d9d4c9;padding-top:6px}.foto small{color:var(--fraca);font-size:13px}.foto a{color:inherit;display:inline;text-decoration:underline;text-underline-offset:2px;padding:14px 0}
-.mini{display:block;width:76px;height:57px;object-fit:cover;border-radius:10px;filter:brightness(.88)}
+.topico>header{flex-wrap:nowrap;gap:12px}.topico>header .cz{flex:1}.topico>header .cz span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topico>header .pil{flex:none}.so>h2{margin-bottom:20px}.so #lembra{padding-bottom:84px}

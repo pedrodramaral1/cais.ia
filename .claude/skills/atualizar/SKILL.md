@@ -32,7 +32,7 @@ Item conferido sem mudança: só `em` recebe a data de hoje. Não conferido: `em
 Texto de título e resumo: frase de gente, com verbo, dizendo do que se trata. Nada de lista de palavras soltas.
 
 ### Fotos
-Assunto que mudou ganha foto nova. O dono é `imagens.js`; o arquivo fica em `imagens/`, JPG de 960 px.
+Aula do assunto que mudou ganha foto nova. O Mercado não leva foto. O dono é `imagens.js`; o arquivo fica em `imagens/`, JPG de 960 px.
 - Só Wikimedia Commons ou órgão público, com licença CC BY, CC BY-SA, CC0 ou domínio público. Nunca foto de notícia. Preencher autor, licença, página e data.
 - Olhar a foto antes: tem que mostrar o assunto, sem rosto identificável em primeiro plano. Foto ilustrativa não pode fingir ser do fato: a legenda diz o lugar e o ano.
 - A API limita: um pedido por vez, 1 segundo entre eles, e esperar quando vier "too busy".
