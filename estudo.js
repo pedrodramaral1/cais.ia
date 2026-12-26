@@ -1,0 +1,285 @@
+// Estudo: matérias, tópico, revisão espaçada, prática e o retrato de hoje. O conteúdo mora em materias-*.js e pratica.js; os dados de NCM em ncm.js.
+window.Estudo = function (K) {
+  'use strict';
+  // o espaço depois de R$ e US$ não quebra a linha
+  const esc = s => K.esc(s).replace(/\$ (?=\d)/g, '$\u00a0');
+  const { $, $$, f, ico, avisar, ir, mostra } = K, M = window.Materias, P = window.Pratica, TR = window.Trilha, B = window.Base, N = window.NCM;
+  const T = new Map(); M.forEach(m => m.topicos.forEach(t => T.set(t.id, { ...t, m })));
+  const NAVIO = [...B, ...[...T.keys()].filter(id => !B.includes(id))], DIAS = [1, 3, 7, 16, 35, 90];
+  const COR = { operacao: 'caminho', dinheiro: 'chegada', mundo: 'mercadoria', metodo: 'tributos' }, AREA = { operacao: 'Operação', dinheiro: 'Dinheiro', mundo: 'Mundo', metodo: 'Método' };
+  const SIM = { viagem: 'Simular a importação', cotacoes: 'Comparar cotações', exportar: 'Calcular o preço', cambio: 'Travar o dólar', carga: 'Encher o contêiner', passos: 'Ver o passo a passo', hoje: 'Ver o dado de hoje' };
+  const dia = (k = 0) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const data = s => { const [a, m, d] = s.split('-'); return d ? `${d}/${m}/${a}` : `${m}/${a}`; };
+  const cop = o => JSON.parse(JSON.stringify(o)), mistura = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+
+  /* ---------- memória ---------- */
+  const CH = 'cais-estudo-1', CD = 'cais-dados-1', novo = () => ({ n: {}, tx: {}, op: {}, ncm: [], c: {}, ult: '', ini: '' });
+  const disco = (k, p) => { try { return { ...p, ...JSON.parse(localStorage.getItem(k)) }; } catch { return p; } }, guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { avisar('Este navegador não deixou salvar'); } };
+  let S = disco(CH, novo()), mudo = false;
+  // relê antes de gravar: outra aba pode ter estudado também
+  const muda = fn => { S = disco(CH, novo()); fn(S); guardar(CH, S); };
+  addEventListener('storage', e => { if (e.key === CH) { S = disco(CH, novo()); K.barra(); } });
+  // o histórico de mudanças começa no dia em que a pessoa abriu o Cais. Quem já usava antes disso vê tudo
+  if (!S.ini) { const usou = ['n', 'tx', 'op', 'ncm', 'c'].some(k => Object.keys(S[k]).length) || S.ult; muda(s => { s.ini = usou ? '2026-01-01' : dia(); }); }
+  const sabe = id => (S.n[id]?.v || 0) > 0;
+  // quem foi esquecido hoje volta para o fim da fila; os outros vêm misturados entre matérias
+  const vencidos = () => { const h = dia(), s = id => [...(id + h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); return Object.keys(S.n).filter(id => T.has(id) && S.n[id].q <= h).sort((a, b) => (S.n[a].e || 0) - (S.n[b].e || 0) || s(a) - s(b)); };
+  const marcar = (id, ok) => muda(s => { const v = ok ? Math.min(DIAS.length, (s.n[id]?.v || 0) + 1) : 0; s.n[id] = { v, q: dia(ok ? DIAS[v - 1] : 0), ...(ok ? {} : { e: Date.now() }) }; });
+  const proximo = () => NAVIO.find(id => !sabe(id)), placar = (k, ok) => muda(s => { const c = s.c[k] ||= [0, 0]; c[0] += ok ? 1 : 0; c[1]++; });
+
+  /* ---------- peças ---------- */
+  const tela = h => { $('#tela').innerHTML = h; }, volta = (r, t) => `<button class="volta" data-ir="${r}" aria-label="Voltar para ${t}">${ico('volta')}</button>`;
+  const cor = t => `--c:var(--${COR[t.m.area]})`, item = (id, extra = '') => { const t = T.get(id); return `<button class="top" data-ir="t/${id}"><i class="${sabe(id) ? 'sei' : ''}" style="${cor(t)}"></i><span>${esc(t.t)}${extra}</span></button>`; };
+  const tabela = l => `<table class="tx"><thead><tr>${l[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${l.slice(1).map(r => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
+
+  /* ---------- matérias ---------- */
+  let cena = null, lado = 'base', aberto = new Set(), busca = '', veio = '', sel = 0;
+  // três aulas por semana a partir de hoje: em que mês fecha
+  const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const fim = (faltam, meses = 0) => { const d = new Date(); d.setDate(d.getDate() + Math.ceil(faltam / 3) * 7); d.setMonth(d.getMonth() + meses); return `${MES[d.getMonth()]} de ${d.getFullYear()}`; }, faltam = l => l.filter(id => !sabe(id)).length;
+  // no navio, cada pilha é uma etapa e cada contêiner é uma aula, de baixo para cima
+  let chegou = '';
+  function telaMaterias() {
+    const p = proximo(), e = TR.findIndex(x => x.ids.includes(p));
+    if (veio !== p) { veio = p; sel = Math.max(0, e); aberto = new Set(e >= 0 ? ['e' + e] : []); lado = e >= 0 || !p ? 'base' : 'tudo'; }
+    tela(`<div class="viagem"><section class="mar" aria-label="As seis etapas da base"><canvas aria-hidden="true"></canvas><div class="topo" id="etapa" aria-live="polite"></div><div class="rodape legenda"><span><i style="--c:var(--caminho)"></i>Aprendida</span><span><i style="--c:var(--luz)"></i>Próxima</span><span><i class="oca"></i>Falta</span></div>${K.abreLado()}</section>
+      <section class="painel"><div class="lb"><label class="busca">${ico('busca')}<input data-escreve="busca" type="search" aria-label="Buscar em todas as aulas" placeholder="Buscar" value="${esc(busca)}" autocomplete="off"></label>${K.fechaLado()}</div><div id="mat"></div></section></div>`);
+    cena = window.Cena($('.mar canvas'), i => escolher(i), {}); cena.etapas(TR.map(x => x.ids.map(id => ({ id, on: sabe(id) }))), chegou); chegou = ''; pintaEtapa(); listar();
+    return () => { cena.fim(); cena = null; };
+  }
+  function pintaEtapa() {
+    const x = TR[sel], s = x.ids.filter(sabe).length, id = x.ids.find(q => !sabe(q)), v = vencidos().length, resto = !id && B.every(sabe) && proximo(); cena.escolher(sel);
+    $('#etapa').innerHTML = `<p class="sub">Etapa ${sel + 1} de ${TR.length}: ${esc(x.nome.toLowerCase())}. ${s} de ${x.ids.length} aulas</p><h2 class="aula">${id ? esc(T.get(id).t) : resto ? 'A base está pronta' : 'Etapa pronta'}</h2><div class="acoes">${id || resto ? `<button class="pil cheia" data-ir="t/${id || resto}">${id ? s || sel ? 'Abrir a aula' : 'Começar' : 'Seguir no curso'}</button>` : `<button class="pil cheia" data-ir="${x.pratica}">${x.rotulo}</button>`}${v ? `<button class="pil escura" data-ir="rever">Revisar ${v}</button>` : ''}</div>`;
+  }
+  // tocar numa pilha só escolhe a etapa. Quem abre a aula é o botão
+  function escolher(i) { sel = i; busca = ''; const c = $('.busca input'); if (c) c.value = ''; lado = 'base'; aberto = new Set(['e' + i]); pintaEtapa(); listar(); if (innerWidth >= 900) $(`[data-e="grupo:e${i}"]`)?.scrollIntoView({ block: 'nearest' }); }
+  const limpo = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function listar() {
+    const q = limpo(busca).trim().split(/\s+/).filter(Boolean);
+    if (q.length) { const acha = [...T.values()].map(t => { const a = limpo(t.t + ' ' + t.r), b = limpo([t.x.join(' '), t.e, t.a, t.p, t.s, (t.tab || []).flat().join(' '), t.m.nome].join(' ')); return { t, p: q.every(w => a.includes(w)) ? 2 : q.every(w => (a + b).includes(w)) ? 1 : 0 }; }).filter(o => o.p).sort((a, b) => b.p - a.p).slice(0, 30); $('#mat').innerHTML = acha.length ? acha.map(o => item(o.t.id, `<small>${esc(o.t.m.nome)}</small>`)).join('') : `<p class="frase" style="padding:18px 0">Nenhuma aula fala de “${esc(busca)}”.</p>`; return; }
+    const grupo = (k, nome, sub, ids, fim = '') => { const on = aberto.has(k), s = ids.filter(sabe).length; return `<section class="mt"><button class="mh" data-e="grupo:${k}" aria-expanded="${on}"><span><b>${esc(nome)}</b>${sub && on ? `<small>${esc(sub)}</small>` : ''}</span><span class="fraca">${s === ids.length ? 'Pronta' : s ? `${s} de ${ids.length}` : ''}</span></button>${on ? ids.map(id => item(id)).join('') + fim : ''}</section>`; };
+    const META = { base: B.every(sabe) ? 'A base está pronta. Agora é praticar.' : `Com três aulas por semana, tu terminas a base em ${fim(faltam(B))}.`, pratica: `Depois da base, faz uma operação inteira sozinho. Meta: ${fim(faltam(B), 3)}.`, tudo: `O restante do curso, sem pressa. No mesmo ritmo, termina em ${fim(faltam([...T.keys()]))}.` };
+    const prat = [['p/classificar', PR.classificar, 'Encontra o código certo de cada produto'], ['p/documentos', PR.documentos, 'Um deles tem um dado errado'], ['p/casos', PR.casos, 'Escolhe o que tu farias'], ['p/operacao', PR.operacao, 'Um produto real, em 12 passos']];
+    $('#mat').innerHTML = `<div class="seg">${[['base', 'Base'], ['pratica', 'Prática'], ['tudo', 'Curso inteiro']].map(([k, n]) => `<button data-e="lado:${k}" aria-pressed="${lado === k}">${n}</button>`).join('')}</div><p class="meta">${META[lado]}</p>` + (lado === 'base' ? TR.map((e, i) => grupo('e' + i, `${i + 1}. ${e.nome}`, e.sei, e.ids, `<p class="prova"><b>Teste no papel</b>${esc(e.prova)}</p><button class="pil" style="margin:8px 0 18px" data-ir="${e.pratica}">${e.rotulo}</button>`)).join('') : lado === 'pratica' ? prat.map(([r, n, d]) => `<button class="pr" data-ir="${r}"><span><b>${n}</b><small>${d}</small></span><span></span>${ico('frente')}</button>`).join('') : M.filter(m => !['bas', 'tra'].includes(m.id)).map(m => grupo(m.id, m.nome, '', m.topicos.map(t => t.id))).join(''));
+  }
+
+  /* ---------- tópico ---------- */
+  let conta = null, visto = false, passo = 0, aula = '';
+  // a aula tem três passos: ler, praticar (quando há caso) e caderno, no papel. Um por tela.
+  const passos = t => ['Ler', ...(t.c || K0(t.id).q || t.ex || t.ir ? ['Praticar'] : []), 'Caderno'];
+  const G = id => window.Guia[id] || [], K0 = id => window.Casos[id] || {}, ver = id => (window.Videos[id] || []).map(([n, q, m, a, v, l]) => `<div class="ft"><a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">${esc(n)}</a><small>${esc(q)}. ${m} min, ${a}</small><p>${esc(l)}</p></div>`).join('');
+  const palavras = t => { const txt = [t.r, ...t.x, t.e, t.a, ...(t.tab || []).flat()].join(' '); return Object.keys(window.Palavras).filter(k => new RegExp(`(^|[^\\p{L}\\p{N}])${k}(?![\\p{L}\\p{N}])`, k === k.toLowerCase() ? 'iu' : 'u').test(txt)); };
+  // cada fonte tem o botão que abre, ali mesmo, o que interessa nela
+  const fontes = t => window.Fontes(t.id).map(([n, o, u, l, , selo], i) => `<div class="ft"><div class="fl"><${u ? `a href="${esc(u)}" target="_blank" rel="noopener"` : 'span'}>${esc(n)}<small>${esc(selo)}${o ? `, ${esc(o)}` : ''}</small></${u ? 'a' : 'span'}><button class="pil" data-e="oque:${i}" aria-expanded="false" aria-controls="oq${i}">O que ler</button></div><p id="oq${i}" hidden>${esc(l)}</p></div>`).join('');
+  // o que tem prazo de validade nesta aula vem de novidades.js, com o dia em que foi conferido
+  const NV = window.Novidades, itensDe = id => Object.values(NV.itens).filter(i => i.t.includes(id));
+  const prazo = id => { const l = itensDe(id); return l.length ? `<h3>Como está hoje</h3>${l.map(i => `<p><b>${esc(i.n)}.</b> ${esc(i.v)} <span class="fraca">${i.base ? 'Conhecimento de base.' : `Conferido em ${data(i.em)}.`}</span></p>`).join('')}` : ''; };
+  // foto real do assunto, com autor e licença à vista. O dono é imagens.js
+  const foto = k => { const i = window.Imagens[k]; return i ? `<figure class="foto"><img src="imagens/${k}.jpg" alt="${esc(i.alt)}" loading="lazy" decoding="async"><figcaption>${esc(i.alt)}<small>Foto: <a href="${esc(i.pg)}" target="_blank" rel="noopener">${esc(i.au)}</a>, ${i.lu ? `<a href="${esc(i.lu)}" target="_blank" rel="noopener">${esc(i.lic)}</a>` : esc(i.lic)}</small></figcaption></figure>` : ''; }, fotoDe = id => foto(Object.keys(window.Imagens).find(k => window.Imagens[k].t?.includes(id)));
+  function telaTopico(id) {
+    const t = T.get(id); if (!t) { ir('estudar'); return; } if (aula !== id) { aula = id; passo = 0; } visto = false;
+    const ps = passos(t), et = TR.findIndex(e => e.ids.includes(id)), nome = ps[passo]; if (!mudo) muda(s => { s.ult = id; });
+    const seg = passo < ps.length - 1 ? `<button class="pil cheia" data-e="passo:${passo + 1}">${ps[passo + 1]}${ico('frente')}</button>` : '';
+    const corpo = { Ler: () => `${fotoDe(id)}<div class="ler"><p class="frase">${esc(t.r)}</p>${G(id)[0] ? `<p class="serve"><b>Para que serve</b>${esc(G(id)[0])}</p>` : ''}${t.mapa ? '<div class="mapa"></div>' : ''}${G(id)[1] ? `<p><b>Comparando:</b> ${esc(G(id)[1])}</p>` : ''}${t.x.map(p => `<p>${esc(p)}</p>`).join('')}${t.tab ? tabela(t.tab) : ''}<h3>Na prática</h3><p>${esc(t.e)}</p><h3>Erro comum</h3><p>${esc(t.a)}</p>${K0(id).k ? `<h3>Exemplo completo</h3><ol class="casoi">${K0(id).k.map(p => `<li>${esc(p)}</li>`).join('')}</ol><p class="fraca">Caso inventado para treinar.</p>` : ''}${prazo(t.id)}</div>${palavras(t).length ? `<div class="pals"><h3>Palavras desta aula</h3><div class="acoes">${palavras(t).map(k => `<button class="pil" data-e="palavra:${k}" aria-pressed="false">${esc(k)}</button>`).join('')}</div><p id="pal" role="status"></p></div>` : ''}${ver(id) ? `<div class="fts"><h3>Vídeos</h3>${ver(id)}</div>` : ''}<div class="fts"><h3>Fontes</h3>${fontes(t)}</div>`,
+      Praticar: () => `${[0, 1].filter(k => perg(t, k)).map(k => `<section class="bloco">${caso(t, k)}</section>`).join('')}${t.ex ? (perg(t, 0) || perg(t, 1) ? '<section id="conta"><button class="pil" data-e="abreconta">Fazer a conta</button></section>' : '<section class="bloco" id="conta"></section>') : ''}${t.ir ? `<button class="pil" data-ir="${t.ir}">${SIM[t.ir]}</button>` : ''}`,
+      Caderno: () => `<section class="bloco" id="lembra">${escrita(t)}</section>` }[nome]();
+    tela(`<article class="pg topico estreita"><header><div class="cz">${volta('estudar', 'Aprender')}<span class="fraca">${esc(et >= 0 ? `Etapa ${et + 1}: ${TR[et].nome.toLowerCase()}` : t.m.nome)}</span></div></header><h2>${esc(t.t)}</h2><div class="seg passos">${ps.map((p, i) => `<button data-e="passo:${i}" aria-pressed="${i === passo}">${i + 1}. ${p}</button>`).join('')}</div>${corpo}<div class="acoes fimaula">${seg}</div></article>`);
+    if (nome === 'Praticar' && t.ex && !t.c && !K0(id).q) novaConta(t.ex); if (nome === 'Ler' && t.mapa) window.Mapa($('.mapa'), t.mapa);
+  }
+  const escrita = t => `<h3>No teu caderno</h3>${G(t.id)[2] ? `<p>${esc(G(t.id)[2])}</p><h3>Depois responde</h3>` : ''}<p>${esc(t.p)}</p>${visto ? '' : '<p class="fraca">De memória, sem voltar na leitura. Depois corrige com outra cor.</p>'}${visto ? `<div class="resp ler">${K0(t.id).m ? `<h3>Exemplo de página</h3><dl class="folha">${K0(t.id).m.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}<h3>Compara a resposta</h3><p>${esc(t.s)}</p></div>${S.tx[t.id] ? `<p class="fraca ler">Tu tinhas escrito aqui: ${esc(S.tx[t.id])}</p>` : ''}<div class="acoes"><button class="pil" data-e="nao:${t.id}">Ainda não</button><button class="pil cheia" data-e="sim:${t.id}">Entendi</button></div>` : `<button class="pil cheia" data-e="ver:${t.id}">Já escrevi, ver a resposta</button>`}`;
+  const lembra = t => `<h3>Explica sem olhar</h3><p>${esc(t.p)}</p>${visto ? `<p class="resp ler">${esc(t.s)}</p>${S.tx[t.id] ? `<p class="fraca ler">Tu escreveste: ${esc(S.tx[t.id])}</p>` : ''}<div class="acoes"><button class="pil" data-e="nao:${t.id}">Não lembrei</button><button class="pil cheia" data-e="sim:${t.id}">Lembrei</button></div>` : `<button class="pil" data-e="ver:${t.id}">Ver a resposta</button>`}`;
+  // as opções mudam de lugar a cada vez, para ninguém decorar a posição
+  // k 0 é a pergunta da aula, k 1 a difícil, de casos.js
+  const perg = (t, k) => k ? K0(t.id).q : t.c;
+  function caso(t, k) { const c = perg(t, k), o = mistura(c[1].map((txt, i) => ({ txt, i }))); return `<h3>${k && t.c ? 'Agora mais difícil' : 'O que tu farias?'}</h3><p>${esc(c[0])}</p><div class="ops">${o.map(x => `<button class="opc" data-e="caso:${t.id}:${k}:${x.i}">${esc(x.txt)}</button>`).join('')}</div><div class="volta-r"></div>`; }
+  function resolver(b, certa, texto) { const s = b.closest('.bloco'); $$('.opc', s).forEach(x => { x.disabled = true; if (+x.dataset.e.split(':').pop() === certa) x.classList.add('boa'); }); if (!b.classList.contains('boa')) b.classList.add('ruim'); $('.volta-r', s).innerHTML = `<p class="resp"><b>${b.classList.contains('boa') ? 'Certo.' : 'Não é essa.'}</b> ${esc(texto)}</p>`; }
+
+  /* ---------- contas ---------- */
+  function novaConta(k) { const c = P.contas[k]; conta = { k, c, v: c.s(Math.random), feita: false }; pintaConta(); }
+  function pintaConta(r) {
+    const { c, v, k } = conta, un = c.u && c.u !== 'R$' ? c.u : '';
+    $('#conta').innerHTML = `<h3>${c.t}</h3><p>${esc(c.q(v))}</p>${c.op ? `<div class="ops">${c.op.map((o, i) => `<button class="opc" data-e="contaop:${i}" ${r ? 'disabled' : ''}>${o}</button>`).join('')}</div>` : `<form class="resolve" data-conta><label class="campo"><span class="oculto">Tua resposta</span><div>${c.u.startsWith('R$') ? '<em>R$</em>' : ''}<input id="rc" type="text" inputmode="${c.neg ? 'text' : 'decimal'}" autocomplete="off" aria-label="Tua resposta" value="${r ? esc(r.txt) : ''}">${un && un !== 'R$ mil' ? `<em>${un}</em>` : un ? '<em>mil</em>' : ''}</div></label><button type="button" class="pil cheia" data-e="conferir">Conferir</button></form>`}
+      ${r ? `<div class="resp ler"><p><b>${r.ok === null ? 'A conta é esta.' : r.ok ? 'Certo.' : 'Não deu.'}</b> ${c.op ? c.op[c.r(v)] : `Resposta: ${certaTxt(c, v)}`}</p><ol>${c.k(v).map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>` : ''}<div class="acoes">${r ? '' : '<button class="pil" data-e="passosconta">Ver os passos</button>'}<button class="pil" data-e="outra:${k}">Outros números</button></div>`;
+  }
+  const certaTxt = (c, v) => { const n = f(c.r(v), c.d ?? 2); return c.u === 'R$' ? 'R$ ' + n : c.u === 'R$ mil' ? `R$ ${n} mil` : n + (c.u === '%' ? '%' : c.u ? ' ' + c.u : ''); };
+  // K.ler zera negativo; aqui o sinal importa
+  const numero = s => { const neg = /^\s*[-−–]/.test(s) || /[-−–]\s*(R\$)?\s*\d/.test(s); return /\d/.test(s) ? (neg ? -1 : 1) * K.ler(s.replace(/[-−–]/g, '')) : NaN; };
+  function conferir() { const i = $('#rc'), n = numero(i.value); if (!Number.isFinite(n)) return i.focus(); const ok = P.certa(conta.c, conta.v, n); placar(conta.k, ok); pintaConta({ ok, txt: i.value }); }
+
+  /* ---------- rever ---------- */
+  function telaRever() {
+    const v = vencidos(), t = T.get(v[0]); visto = false;
+    if (!t) { const p = proximo(), px = Object.entries(S.n).filter(([id]) => T.has(id)).sort((a, b) => (a[1].q < b[1].q ? -1 : 1))[0]; tela(`<div class="pg estreita"><header><h2>Revisar</h2></header>${px ? `<p class="frase">A próxima revisão é ${px[1].q === dia(1) ? 'amanhã' : 'em ' + data(px[1].q)}: ${esc(T.get(px[0]).t)}.</p>` : '<p class="frase">O que tu marcares como lembrado volta aqui em 1, 3, 7, 16, 35 e 90 dias.</p>'}<div class="acoes">${p ? `<button class="pil cheia" data-ir="t/${p}">Abrir a próxima aula</button>` : ''}${px ? '<button class="pil" data-e="zerar">Zerar o estudo</button>' : ''}</div></div>`); return; }
+    tela(`<div class="pg estreita"><header><h2>Revisar</h2><span class="val" style="font-size:24px">${v.length}</span></header><section class="bloco" id="lembra"></section><div class="acoes"><button class="pil" data-ir="t/${t.id}">Ler a aula</button><button class="pil" data-e="zerar">Zerar o estudo</button></div></div>`); pintaRever(t);
+  }
+  const pintaRever = t => { $('#lembra').innerHTML = `<p class="fraca">${esc(t.m.nome)}</p>` + lembra(t).replace('Explica sem olhar', esc(t.t)); };
+
+  /* ---------- praticar ---------- */
+  const PR = { operacao: 'Minha operação', documentos: 'Conferir documentos', classificar: 'Classificar produtos', casos: 'Situações do trabalho', contas: 'Contas' };
+  function telaPraticar() {
+    const feitos = P.operacao.filter(o => S.op[o[0]]?.ok).length, pl = k => { const c = S.c[k]; return c && c[1] ? `${c[0]} de ${c[1]} certos` : ''; }, soma = Object.keys(P.contas).reduce((a, k) => { const c = S.c[k] || [0, 0]; return [a[0] + c[0], a[1] + c[1]]; }, [0, 0]);
+    const l = (r, t, d, n) => `<button class="pr" data-ir="${r}"><span><b>${t}</b><small>${d}</small></span><span class="fraca">${n}</span>${ico('frente')}</button>`;
+    tela(`<div class="pg"><header><h2>Praticar</h2></header><div class="duas meia"><div>${l('p/operacao', PR.operacao, 'Escolhe um produto e faz a operação inteira. No fim, tu tens um projeto para mostrar.', `${feitos} de ${P.operacao.length}`)}${l('p/documentos', PR.documentos, 'Compara a fatura, o packing list e o conhecimento, e acha o dado errado.', pl('documentos'))}${l('p/classificar', PR.classificar, 'Vê o produto e encontra o código dele na tabela oficial.', pl('classificar'))}${l('p/casos', PR.casos, 'Lê o problema, escolhe o que farias e vê o resultado.', pl('casos'))}${l('p/contas', PR.contas, `${Object.keys(P.contas).length} tipos, com números novos a cada vez.`, soma[1] ? `${soma[0]} de ${soma[1]} certas` : '')}</div>
+      <div><h3 style="padding:14px 0 6px">Simulador</h3>${l('viagem', 'Custo da importação', 'Quanto custa trazer um produto, da fábrica até a tua porta.', '')}${l('cotacoes', 'Cotações', 'Compara fornecedores pelo custo final.', '')}${l('exportar', 'Preço de exportação', 'Transforma o preço no Brasil em preço em dólar.', '')}${l('cambio', 'Câmbio', 'Compara as formas de travar o dólar.', '')}${l('carga', 'Carga', 'Vê quantas caixas cabem no contêiner.', '')}${l('passos', 'Passo a passo', 'O que fazer em cada etapa, na ordem.', '')}</div></div></div>`);
+  }
+  let et = -1, docs = null, prod = null, dica = 0, filaP = [], filaC = [], tipo = '';
+  const cabeca = (t, extra = '') => `<header><div class="cz">${volta('praticar', 'Praticar')}<h2>${t}</h2></div>${extra}</header>`;
+  function telaOperacao() {
+    const y = $('#tela').scrollTop; const tem = P.operacao.some(o => S.op[o[0]]);
+    tela(`<div class="pg estreita">${cabeca(PR.operacao, tem ? '<div class="acoes" style="margin:0"><button class="pil" data-e="copiar">Copiar tudo</button><button class="pil" data-e="zeraop">Zerar</button></div>' : '')}${P.operacao.map((o, i) => { const s = S.op[o[0]] || {}, on = et === i; return `<section class="passo ${on ? 'on' : ''}"><div class="cb"><button class="ok" role="checkbox" aria-checked="${!!s.ok}" aria-label="${esc(o[1])} pronto" data-e="okop:${i}"></button><button class="nm" data-e="op:${i}" aria-expanded="${on}">${esc(o[1])}${s.txt && !on ? `<small>${esc(s.txt.slice(0, 90))}</small>` : ''}</button>${ico('baixo')}</div>${on ? `<div class="det"><p>${esc(o[2])}</p><textarea data-escreve="op:${o[0]}" rows="6" aria-label="${esc(o[1])}">${esc(s.txt || '')}</textarea><p><b>Está pronto quando tem:</b> ${esc(o[3])}</p><div class="acoes"><button class="pil" data-ir="t/${o[4]}">Estudar ${esc(T.get(o[4]).t)}</button>${o[5] ? (o[5][0] === '#' ? `<button class="pil" data-ir="${o[5].slice(1)}">Abrir ${{ hoje: 'Mercado', cotacoes: 'Cotações', carga: 'Carga', cambio: 'Câmbio' }[o[5].slice(1)]}</button>` : `<a class="pil" href="${o[5]}" target="_blank" rel="noopener">Abrir o Portal Único</a>`) : ''}</div></div>` : ''}</section>`; }).join('')}</div>`); $('#tela').scrollTop = y;
+  }
+  const textoOp = () => P.operacao.filter(o => S.op[o[0]]?.txt).map(o => `${o[1]}\n${S.op[o[0]].txt.trim()}`).join('\n\n');
+  function telaDocumentos(r) {
+    if (!docs) docs = P.documentos(Math.random, Math.random() < .2);
+    const c = (d, k) => { const al = r && docs.erro && d === docs.onde && k === docs.erro, meu = r && r.d === d && r.k === k; return al ? 'boa' : meu ? 'ruim' : ''; };
+    tela(`<div class="pg">${cabeca(PR.documentos)}<p class="frase">${r ? (r.ok ? 'Certo. ' : docs.erro ? `O problema era ${docs.nome}. ` : 'Não havia erro. ') + esc(docs.porque) : 'Compra em FOB, carga de Rio Grande. Toca no dado que está errado.'}</p><div class="acoes" style="margin-bottom:18px">${r ? '<button class="pil cheia" data-e="outrosdocs">Outros documentos</button><button class="pil" data-ir="t/log-documentos">Abrir a aula</button>' : '<button class="pil" data-e="limpo">Está tudo certo</button>'}</div>
+      <div class="docs">${Object.entries(docs.d).map(([d, o]) => `<section class="doc"><h3>${o.nome}</h3>${Object.entries(o.l).map(([k, [n, v]]) => `<button class="cd ${c(d, k)}" data-e="campo:${d}:${k}" ${r ? 'disabled' : ''}><span>${n}</span><b>${esc(v)}</b></button>`).join('')}</section>`).join('')}</div></div>`);
+  }
+  // o mesmo erro aparece nos dois papéis que divergem: apontar qualquer um dos dois está certo
+  const PAR = { qtd: ['fatura:qtd'], peso: ['packing:peso'], consig: ['fatura:consig'], data: ['fatura:data'], incoterm: ['fatura:incoterm'], ncm: ['fatura:produto'], total: ['fatura:qtd', 'fatura:preco'] };
+  const acerto = (d, k) => docs.erro && ((d === docs.onde && k === docs.erro) || PAR[docs.erro].includes(d + ':' + k));
+  let achou = '', achado = null;
+  async function telaClassificar() {
+    if (!prod) { if (!filaP.length) filaP = mistura(P.classificar); prod = filaP.pop(); dica = 0; achou = ''; achado = null; }
+    tela(`<div class="pg estreita">${cabeca(PR.classificar)}${foto(Object.keys(window.Imagens).find(k => window.Imagens[k].ncm === prod[1]))}<p class="frase" style="margin-bottom:14px">${esc(prod[0])}</p><label class="busca">${ico('busca')}<input data-escreve="achar" type="search" aria-label="Buscar por nome ou código" placeholder="Nome ou código" value="${esc(achou)}" autocomplete="off"></label><div id="dicas"></div><div id="res"></div></div>`); pintaDicas();
+    try { await N.carregar(); if ($('#res') && !achado) pintaAchados(); } catch { if ($('#res')) $('#res').innerHTML = semTabela; }
+  }
+  const semTabela = '<p class="frase" style="padding:14px 0">Falta a tabela. Abre o arquivo Atualizar.cmd, na pasta do Cais.</p>';
+  const pintaDicas = () => { if ($('#dicas')) $('#dicas').innerHTML = `${dica ? `<ol class="dicas">${prod[2].slice(0, dica).map(d => `<li>${esc(d)}</li>`).join('')}</ol>` : ''}${!achado && dica < 3 ? `<button class="pil" style="margin:10px 0" data-e="dica">${dica ? 'Outra pista' : 'Uma pista'}</button>` : ''}`; };
+  const linhaN = (x, e) => `<button class="ncm" data-e="${e}:${x.k}"><b class="num">${x.c}</b><span>${esc(N.nome(x.k))}<small>${esc(x.pais.slice(1).concat(x.n).map(limpaN).join(' › '))}</small></span></button>`;
+  const limpaN = s => String(s).replace(/^[-\s]+/, '').replace(/<[^>]+>/g, '').replace(/[:.]\s*$/, '');
+  function pintaAchados() { const l = achou.trim().length > 1 ? N.achar(achou, 30) : []; $('#res').innerHTML = l.map(x => linhaN(x, 'classe')).join('') || (achou.trim().length > 2 ? '<p class="fraca" style="padding:12px 0">A tabela usa nome técnico. Tenta o material, ou os 2 primeiros números do capítulo.</p>' : ''); }
+  function classificou(k) {
+    const x = N.uma(k), alvo = N.so(prod[1]), ok = x.k.startsWith(alvo), par = ok ? 0 : [6, 4, 2].find(n => x.k.slice(0, n) === alvo.slice(0, n)) || 0; achado = x; placar('classificar', ok); const a = N.aliquota(x.c, dia()), c = N.achar(alvo.slice(0, 6), 1)[0];
+    pintaDicas(); const viu = ok || par === 6; $('#res').innerHTML = `<div class="bloco"><p class="resp"><b>${ok ? 'Certo.' : par === 4 ? 'A posição está certa, o final não.' : par === 2 ? 'O capítulo está certo, a posição não.' : par === 6 ? 'Quase: só o final muda.' : 'O capítulo é outro.'}</b> ${viu ? esc(prod[3]) : `Escolheste ${x.c}, ${esc(limpaN(x.pais[0] || x.n).toLowerCase())}.`}</p>${viu ? linhaN(ok ? x : c, 'verncm') : ''}${ok && a ? `<p>Imposto de Importação hoje: <b>${mostra(a.hoje)}%</b></p>` : ''}<div class="acoes"><button class="pil cheia" data-e="outroprod">Outro produto</button>${viu ? '' : '<button class="pil" data-e="denovo">Tentar de novo</button><button class="pil" data-e="mostra">Ver a resposta</button>'}</div></div>`; $('#res').scrollIntoView({ block: 'nearest' });
+  }
+  function telaCasos() { if (!filaC.length) filaC = mistura([...T.values()].flatMap(t => [0, 1].filter(k => perg(t, k)).map(k => [t, k]))); const [t, k] = filaC.pop(); tela(`<div class="pg estreita">${cabeca(PR.casos)}${fotoDe(t.id)}<section class="bloco">${caso(t, k).replace(/<h3>[^<]*<\/h3>/, `<h3>${esc(t.m.nome)}</h3>`)}</section><div class="acoes"><button class="pil cheia" data-e="outrocaso">Outro caso</button><button class="pil" data-ir="t/${t.id}">Abrir a aula</button></div></div>`); }
+  function telaContas(k) { tipo = P.contas[k] ? k : ''; const ks = Object.keys(P.contas); tela(`<div class="pg estreita">${cabeca(PR.contas)}<label class="campo" style="margin-bottom:6px"><span>Tipo</span><div><select data-escreve="tipo"><option value="">Misturado</option>${ks.map(c => `<option value="${c}" ${c === tipo ? 'selected' : ''}>${P.contas[c].t}</option>`).join('')}</select></div></label><section class="bloco" id="conta"></section><div class="acoes" id="estuda"></div></div>`); sorteia(); }
+  function sorteia() { const ks = Object.keys(P.contas); novaConta(tipo || ks[Math.floor(Math.random() * ks.length)]); const t = [...T.values()].find(x => x.ex === conta.k); if ($('#estuda')) $('#estuda').innerHTML = `<button class="pil" data-ir="t/${t.id}">Abrir a aula</button>`; }
+
+  /* ---------- hoje ---------- */
+  let D = disco(CD, { com: {} }), procura = '', pedindo = '';
+  const salvaD = fn => { D = disco(CD, { com: {} }); fn(D); guardar(CD, D); }, mil = v => (v >= 1e9 ? f(v / 1e9, 2) + ' bi' : v >= 1e6 ? f(v / 1e6, 1) + ' mi' : v >= 1e3 ? f(v / 1e3, 0) + ' mil' : f(v, 0)), hora = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const MUDA = NV.agenda;
+  // âmbar é o que acabou de acontecer, verde é o que vem: cheio nos próximos 30 dias, só contorno depois
+  const falta = d => Math.round((new Date(d) - new Date(dia())) / 864e5), quando = k => { const a = Math.abs(k), n = a < 45 ? `${a} ${a === 1 ? 'dia' : 'dias'}` : a < 700 ? `${Math.round(a / 30.4)} meses` : `${Math.round(a / 365)} anos`; return !k ? 'Hoje' : k === 1 ? 'Amanhã' : k === -1 ? 'Ontem' : k > 0 ? `Em ${n}` : `Há ${n}`; };
+  const mini = id => { const k = Object.keys(window.Imagens).find(k => window.Imagens[k].t?.includes(id)); return k ? `<img class="mini" src="imagens/${k}.jpg" alt="" loading="lazy">` : ''; };
+  const tempo = (t, l) => l.length ? `<h3 class="tit">${t}</h3>${l.map(m => { const k = falta(m[0]); return `<button class="pr" data-ir="t/${m[2]}"><span><em class="prazo ${k <= 0 ? 'foi' : k <= 30 ? 'perto' : 'longe'}">${quando(k)}</em><b>${esc(m[1])}</b><small>${data(m[0])}</small></span><span>${mini(m[2])}</span>${ico('frente')}</button>`; }).join('')}` : '';
+  function telaHoje(c) {
+    if (c === 'novidades') return telaNovidades(); if (c) return telaNcm(c);
+    tela(`<div class="pg"><header><h2>Mercado</h2><button class="pil cheia" data-e="atualizar">${ico('rever')}Atualizar</button></header><div id="pedido" role="status"></div><div class="duas meia"><div><label class="busca">${ico('busca')}<input data-escreve="ncm" type="search" aria-label="NCM ou nome do produto" placeholder="Nome do produto ou código" value="${esc(procura)}" autocomplete="off"></label><div id="res"></div><div id="guardadas"></div><div id="idade"></div>${tempo('Vai acontecer', MUDA.filter(m => m[0] > dia()))}</div><div><div id="ind"></div>${tempo('Aconteceu há pouco', MUDA.filter(m => m[0] <= dia() && m[0] >= dia(-45)).reverse())}</div></div><button class="puxar" data-ir="hoje/novidades"><i></i><span><b>Histórico de mudanças</b><small>${resumoR()}</small></span></button></div>`);
+    if (esperando) pintaPedido(); pintaInd(); if (!mudo && (!D.ind || D.ind.dia !== dia())) recarregar();
+    N.carregar().then(() => { if (!$('#guardadas')) return; if (procura) pintaProcura(); pintaGuardadas(); }).catch(() => { if ($('#res')) $('#res').innerHTML = semTabela; });
+  }
+  function pintaProcura() { $('#res').innerHTML = procura.trim().length > 1 ? N.achar(procura, 30).map(x => linhaN(x, 'verncm')).join('') || '<p class="fraca" style="padding:12px 0">Nada com esse nome. Tenta o material do produto, como algodão ou aço, ou o começo do código.</p>' : ''; }
+  function pintaGuardadas() {
+    const i = N.info(), velha = Math.floor((Date.now() - new Date(i.baixado)) / 864e5);
+    $('#guardadas').innerHTML = S.ncm.length ? `<h3 style="margin:22px 0 4px">Acompanhando</h3>${S.ncm.map(o => { const x = N.uma(o.c), a = N.aliquota(o.c, dia()), u = o.h[o.h.length - 1]; return `<div class="gu"><button class="ncm" data-e="verncm:${N.so(o.c)}"><b class="num">${o.c}</b><span>${esc(x ? N.nome(x.k) : 'Saiu da tabela')}<small>${a && u.ii !== a.hoje ? `Mudou de ${mostra(u.ii)}% para ${mostra(a.hoje)}%` : `Sem mudança desde ${data(o.h[0].d)}`}</small></span><span class="val">${a ? mostra(a.hoje) + '%' : ''}</span></button><button class="tira" data-e="soltar:${o.c}" aria-label="Parar de acompanhar ${o.c}">${ico('x')}</button></div>`; }).join('')}` : procura ? '' : `<p class="fraca" style="margin:20px 0 10px">Começa por um destes</p><div class="acoes" style="margin:0">${['10063011', '10063021', '17019900', '07133399', '12019000'].map(k => `<button class="pil" data-e="verncm:${k}">${esc(N.nome(k))}</button>`).join('')}</div>`;
+    $('#idade').innerHTML = `<p class="fraca" style="margin-top:18px;font-size:14px">Tarifas de ${data(i.tarifas)}. ${velha > 30 ? `<b style="color:var(--luz)">A tabela tem ${velha} dias.</b> ` : ''}Atualizar baixa a de hoje.</p>`;
+  }
+  function pintaInd() {
+    if (!$('#ind')) return; const i = D.ind || {}, a = new Date().getFullYear(), l = (n, v, d) => (v === undefined ? '' : `<div class="ind"><span>${n}<small>${d}</small></span><span class="val">${v}</span></div>`), F = i.focus?.r || {};
+    $('#ind').innerHTML = l('Dólar', i.usd && 'R$ ' + f(i.usd.v, 4), i.usd && 'Banco Central, ' + i.usd.d) + l('Euro', i.eur && 'R$ ' + f(i.eur.v, 4), i.eur && 'Banco Central, ' + i.eur.d) + l('Selic', i.selic && mostra(i.selic.v) + '% ao ano', 'Meta do Copom') + [a, a + 1].map(y => l(`Dólar esperado no fim de ${y}`, F['Câmbio' + y] && 'R$ ' + f(F['Câmbio' + y]), i.focus && 'Focus, ' + data(i.focus.d)) + l(`Selic esperada em ${y}`, F['Selic' + y] && mostra(F['Selic' + y]) + '%', i.focus && 'Focus, ' + data(i.focus.d))).join('') + (i.bal ? l('Exportações do Brasil', 'US$ ' + mil(i.bal.exp), 'Comex Stat, ' + data(i.bal.ate)) + l('Importações do Brasil', 'US$ ' + mil(i.bal.imp), 'Comex Stat, ' + data(i.bal.ate)) : '') + `<p class="fraca" id="est" style="font-size:14px;margin-top:10px">${pedindo ? 'Buscando.' : i.em ? 'Buscado em ' + hora(i.em) : ''}${i.falhou && !pedindo ? ' Não respondeu: ' + esc(i.falhou) + '. Vale o último valor.' : ''}</p>`;
+  }
+  async function recarregar() {
+    if (pedindo) return; pedindo = 'ind'; pintaInd(); K.dolar(); const a = new Date().getFullYear(), falhou = [], tenta = async (n, k, fn) => { try { const v = await fn(); salvaD(d => { (d.ind ||= {})[k] = v; }); } catch { falhou.push(n); } pintaInd(); };
+    await Promise.all([tenta('dólar', 'usd', () => N.bc(1)), tenta('euro', 'eur', () => N.bc(21619)), tenta('Selic', 'selic', () => N.bc(432)), tenta('Focus', 'focus', () => N.focus([a, a + 1])), tenta('Comex Stat', 'bal', N.balanca)]);
+    pedindo = ''; salvaD(d => { d.ind ||= {}; d.ind.em = Date.now(); d.ind.falhou = falhou.join(', '); if (falhou.length < 5) d.ind.dia = dia(); }); pintaInd();
+  }
+  /* ---------- novidades: o que mudou, o que não mudou e o que muda sempre ---------- */
+  const R0 = () => NV.rodadas[0], minhas = () => NV.rodadas.filter(r => r.d > S.ini), desde = () => `Nada mudou desde que começaste, em ${data(S.ini)}.`, antes = r => Object.keys(NV.itens).filter(k => !NV.itens[k].base && !r.igual.includes(k) && !r.mudou.some(m => m[0] === k)), dias = d => Math.max(0, Math.floor((new Date(dia()) - new Date(d)) / 864e5));
+  const resumoR = () => { const r = minhas()[0]; if (!r) return desde(); const k = dias(r.d); return `${r.mudou.length} mudanças em ${data(r.d)}${k > 30 ? `. Faz ${k} dias, está na hora de atualizar` : ''}`; };
+  const aulas = i => i.t.map(id => `<button class="pil" data-ir="t/${id}">${esc(T.get(id).t)}</button>`).join(''), fonteI = i => (i.f ? `<a href="${esc(i.f[1])}" target="_blank" rel="noopener">${esc(i.f[0])}</a> <span class="fraca">${window.Selo(i.f[1])}</span>` : '');
+  // uma linha por assunto; o resto só abre se ele tocar
+  let filtro = 'mudou';
+  const FILTROS = { mudou: 'Mudou', igual: 'Igual', falta: 'Sem confirmar', ritmo: 'O que acompanhar' };
+  function telaNovidades() {
+    const abre = (t, sub, corpo) => `<details class="dob"><summary><span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${ico('baixo')}</summary>${corpo}</details>`, linha = i => abre(i.n, i.base ? 'Conhecimento de base' : `Visto em ${data(i.em)}`, `<div class="itn"><p>${esc(i.v)}</p></div>${fonteI(i)}`);
+    const mudou = ([k, era, agora, faz]) => { const i = NV.itens[k] || { n: k, t: [] }; return abre(i.n, agora, `<dl class="era"><dt>Era</dt><dd>${esc(era)}</dd><dt>Agora</dt><dd><b>${esc(agora)}</b></dd><dt>Para ti</dt><dd>${esc(faz)}</dd></dl><div class="acoes">${aulas(i)}</div>${fonteI(i)}`); };
+    const cada = fn => !minhas().length ? `<p class="frase" style="padding:18px 0">${desde()}</p>` : minhas().map(r => `<h3 class="tit">${data(r.d)}</h3>${fn(r) || '<p class="fraca" style="padding:10px 0">Nada desta vez.</p>'}`).join(''), fora = antes(R0());
+    const C = { mudou: () => cada(r => r.mudou.map(mudou).join('')), igual: () => cada(r => r.igual.map(k => (NV.itens[k] ? linha(NV.itens[k]) : '')).join('')), falta: () => R0().falta.map(([n, p]) => abre(n, 'Sem confirmar', `<div class="itn"><p>${esc(p)}</p></div>`)).join('') + (fora.length ? `<h3 class="tit">Não pesquisado na última vez</h3>${fora.map(k => linha(NV.itens[k])).join('')}` : ''), ritmo: () => Object.entries(NV.ritmos).map(([k, [n, d]]) => { const l = Object.values(NV.itens).filter(i => i.r === k); return l.length ? abre(n, d, l.map(i => `<div class="itn"><b>${esc(i.n)}</b><p>${esc(i.v)}</p></div>`).join('')) : ''; }).join('') };
+    tela(`<div class="pg estreita sobe"><header><div class="cz">${volta('hoje', 'Mercado')}<h2>Histórico de mudanças</h2></div></header><div class="filtros" role="group" aria-label="Filtrar">${Object.entries(FILTROS).map(([k, n]) => `<button class="pil" data-e="filtro:${k}" aria-pressed="${filtro === k}">${n}</button>`).join('')}</div><div>${C[filtro]()}</div></div>`);
+  }
+  // a página sozinha só busca números. A pesquisa é do Claude: o link abre a pasta do Cais com o pedido escrito, e a pessoa manda.
+  const pasta = () => decodeURIComponent(location.pathname).replace(/^\//, '').replace(/\/[^/]*$/, '').replace(/\//g, '\\'), pedido = () => `Atualiza o Cais: pesquisa o que vale hoje, corrige o que mudou e guarda no histórico. Segue ${pasta()}\\.claude\\skills\\atualizar\\SKILL.md e trabalha direto na pasta ${pasta()}, não numa cópia.`, linkClaude = () => `claude://code/new?folder=${encodeURIComponent(pasta())}&q=${encodeURIComponent(pedido())}`;
+  let esperando = 0;
+  const pintaPedido = () => { if ($('#pedido')) $('#pedido').innerHTML = '<p class="serve" style="margin:0 0 20px"><b>Falta um toque</b>O Claude abre com o pedido escrito: aperta Enter lá. Quando ele acabar, volta aqui e a página se atualiza sozinha. Não abriu? O pedido está copiado, é só colar no Claude.</p>'; };
+  async function atualizar() {
+    ir('hoje'); recarregar(); if (mudo) return; if (location.protocol !== 'file:') { avisar('Buscando os números de hoje'); return; } esperando = NV.rodadas.length; try { await navigator.clipboard.writeText(pedido()); } catch { /* sem cópia, o link basta */ }
+    if (matchMedia('(min-width:900px)').matches) location.href = linkClaude();
+    setTimeout(pintaPedido, 60);
+  }
+  // na volta, relê o histórico; se há pesquisa nova, recarrega tudo
+  addEventListener('focus', () => { if (!esperando) return; const s = document.createElement('script'); s.src = 'novidades.js?' + Date.now(); s.onload = () => { s.remove(); if (window.Novidades.rodadas.length > esperando) location.reload(); }; document.head.append(s); });
+  // puxar a barra para cima abre o histórico
+  let toqueY = null; document.addEventListener('touchstart', e => { toqueY = e.target.closest?.('.puxar') ? e.touches[0].clientY : null; }, { passive: true }); document.addEventListener('touchend', e => { if (toqueY !== null && toqueY - e.changedTouches[0].clientY > 24) ir('hoje/novidades'); toqueY = null; });
+  // os outros impostos do produto, com o motivo em uma linha
+  function impostos(k) {
+    const m = window.Impostos.de(k, dia()), ip = N.ipi(k), l = (n, v, t) => `<div class="exc"><span class="val">${v}</span><p>${n}<small>${t}</small></p></div>`, pc = v => (v ? mostra(v) + '%' : 'Zero');
+    return `<div style="margin:18px 0 4px">${l('IPI', ip === null ? 'Sem dado' : ip === 'NT' ? 'Zero' : pc(ip), ip === 'NT' ? 'A lei não cobra IPI deste produto.' : 'Imposto sobre produto que passou por fábrica.')}${l('PIS e Cofins, até fevereiro de 2027', pc(Math.round((m.pis + m.cofins) * 1000) / 1000), m.pqPis)}${l('CBS e IBS, de março de 2027 em diante', pc(Math.round((m.cbs + m.ibs) * 1000) / 1000), m.pqCbs)}${l('ICMS, no Rio Grande do Sul', '17%', 'Imposto do estado, regra geral. Alimento pode pagar menos: confirma com o contador.')}</div>`;
+  }
+  async function telaNcm(c) {
+    tela(`<div class="pg"><header><div class="cz">${volta('hoje', 'Mercado')}<h2 class="num" id="tit">${N.ponto(c)}</h2></div></header><div id="ficha"></div></div>`);
+    try { await N.carregar(); } catch { if ($('#ficha')) $('#ficha').innerHTML = semTabela; return; }
+    const x = N.uma(c); if (!$('#ficha')) return; if (!x) { $('#ficha').innerHTML = '<p class="frase">Esse código não existe na tabela vigente. NCM tem 8 números.</p>'; return; }
+    const a = N.aliquota(x.c, dia()), i = N.info(), g = S.ncm.find(o => o.c === x.c), pr = e => `${e.ini ? 'desde ' + data(e.ini) : ''}${e.fim ? ' até ' + data(e.fim) : ''}`.trim();
+    $('#tit').textContent = N.nome(x.k);
+    $('#ficha').innerHTML = `<div class="duas meia"><div><p class="frase">${esc(N.oficial(x.k))}</p><p class="fraca" style="margin-top:4px">Código ${x.c}, a NCM. Medido em ${N.unidade(x.k)[1]}.</p>
+      ${a ? `<div class="num grande" style="margin-top:14px">${mostra(a.hoje)}%<small>hoje</small></div><p><b>Imposto de Importação</b>, o que se paga para entrar no Brasil. ${a.geral ? `Está diferente do normal ${pr(a.geral)}, por decisão do governo (${esc(a.geral.ato)}). O normal seria ${mostra(a.base)}%.` : a.tec !== a.base ? `No resto do Mercosul é ${mostra(a.tec)}%.` : 'É o mesmo em todo o Mercosul.'}${/^(1701|870[1-8])/.test(x.k) || !a.hoje ? '' : ' Vindo de Argentina, Paraguai ou Uruguai costuma ser zero, com certificado de origem.'}</p>${impostos(x.k)}
+      <div class="acoes"><button class="pil cheia" data-e="simular:${x.k}">Usar no simulador</button><button class="pil" data-e="${g ? 'soltar' : 'seguir'}:${x.c}">${g ? 'Parar de acompanhar' : 'Acompanhar'}</button></div>
+      ${a.condicionais.length ? `<h3 style="margin-top:26px">Só em alguns casos</h3>${a.condicionais.slice(0, 12).map(e => `<div class="exc"><span class="val">${mostra(e.al)}%</span><p>${esc(limpaN(e.desc || 'Mesma descrição do código'))}<small>${e.cota ? 'Só até uma quantidade limite (cota). ' : ''}${e.ex ? 'Ex ' + esc(e.ex) + '. ' : ''}${esc(e.lista)}, ${pr(e)}</small></p></div>`).join('')}${a.condicionais.length > 12 ? `<p class="fraca">E mais ${a.condicionais.length - 12} na planilha da Camex.</p>` : ''}` : ''}` : '<p class="frase">Sem tarifa na planilha da Camex.</p>'}
+      <details class="dob" style="margin-top:22px"><summary><span><b>Onde ele fica na tabela oficial</b><small>Do grupo geral até o código</small></span>${ico('baixo')}</summary><ol class="cadeia">${x.pais.map(p => `<li>${esc(limpaN(p))}</li>`).join('')}<li><b>${esc(limpaN(x.n))}</b></li></ol></details>
+      <p class="fraca" style="font-size:14px;margin-top:20px">Tarifas de ${data(i.tarifas)}. Licença de órgão do governo e taxa antidumping não estão aqui: confere antes de fechar negócio.</p><p><a href="https://portalunico.siscomex.gov.br/classif/#/sumario" target="_blank" rel="noopener">Conferir no Classif</a></p></div><div id="com"></div></div>`;
+    pintaCom(x.k); const m = D.com[x.k]; if (!mudo && (!m || Date.now() - m.em > 6048e5)) buscarCom(x.k);
+  }
+  function pintaCom(k, st = '') {
+    if (!$('#com')) return; const m = D.com[k];
+    const lado2 = (t, o, c, ini) => { if (!o.fob) return `<h3>${t}</h3><p style="margin:6px 0 24px">Nada registrado em 12 meses.</p>`; const mx = o.paises[0].fob, d = o.antesFob ? (o.fob / o.antesFob - 1) * 100 : null; return `<h3>${t}</h3><p style="margin:4px 0 10px">US$ ${mil(o.fob)} em 12 meses${d === null ? '' : `, ${f(Math.abs(d), 0)}% ${d >= 0 ? 'acima' : 'abaixo'} dos 12 anteriores`}. ${o.kg ? `Média de US$ ${f(o.fob / o.kg)} por quilo.` : ''}</p>${o.paises.slice(0, 6).map(p => `<div class="pais"><span>${esc(p.nome)}</span><div><i style="width:${Math.max(1, p.fob / mx * 100)}%;--c:var(--${c})"></i></div><span class="val">${f(p.fob / o.fob * 100, 0)}%</span><span class="fraca">${p.kg ? 'US$ ' + f(p.fob / p.kg) + '/kg' : ''}</span></div>`).join('')}<div style="height:24px"></div>`; };
+    $('#com').innerHTML = (m ? lado2('De onde o Brasil compra', m.imp, 'caminho') + lado2('Para onde o Brasil vende', m.exp, 'chegada') : '') + `<p class="fraca" style="font-size:14px">${st || (m ? `Comex Stat, 12 meses até ${data(m.ate)}. Buscado em ${hora(m.em)}.` : '')}</p>${st === 'Buscando no Comex Stat.' ? '' : `<div class="acoes"><button class="pil" data-e="com:${k}">${ico('rever')}Recarregar</button></div>`}`;
+  }
+  async function buscarCom(k) { if (pedindo === k) return; pedindo = k; const aqui = () => location.hash.endsWith(k); pintaCom(k, 'Buscando no Comex Stat.'); let st = ''; try { const r = await N.comercio(k); r.em = Date.now(); [r.imp, r.exp].forEach(o => (o.paises = o.paises.slice(0, 10))); salvaD(d => { d.com[k] = r; const ks = Object.keys(d.com).sort((a, b) => d.com[b].em - d.com[a].em); ks.slice(30).forEach(q => delete d.com[q]); }); } catch { st = 'O Comex Stat não respondeu agora.' + (D.com[k] ? ' Vale a última busca.' : ''); } pedindo = ''; if (aqui()) pintaCom(k, st); }
+
+  /* ---------- toques ---------- */
+  const A = {
+    lado(k) { lado = k; listar(); }, passo(i) { passo = +i; telaTopico(aula); $('#tela').scrollTop = 0; }, abreconta() { $('#conta').className = 'bloco'; novaConta(T.get(aula).ex); },
+    palavra(k, b) { $$('.pals .pil').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pal').innerHTML = `<b>${esc(k)}</b>: ${esc(window.Palavras[k])}.`; }, grupo(k) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); if (k[0] === 'e' && TR[k.slice(1)] && aberto.has(k)) { sel = +k.slice(1); pintaEtapa(); } const p = $('.painel'), y = p.scrollTop; listar(); p.scrollTop = y; },
+    ver(id) { visto = true; const t = T.get(id); location.hash === '#rever' ? pintaRever(t) : ($('#lembra').innerHTML = escrita(t)); },
+    sim(id) { responder(id, true); }, nao(id) { responder(id, false); },
+    caso(id, k, i, b) { const c = perg(T.get(id), +k), ok = +i === c[2]; if (ok) b.classList.add('boa'); placar('casos', ok); resolver(b, c[2], c[3]); },
+    oque(i, b) { const p = $('#oq' + i); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); },
+    conferir, passosconta() { pintaConta({ ok: null, txt: '' }); }, contaop(i) { const ok = P.certa(conta.c, conta.v, +i); placar(conta.k, ok); pintaConta({ ok, txt: '' }); }, outra(k) { $('#estuda') ? sorteia() : novaConta(k); },
+    zerar() { const a = cop(S.n); muda(s => { s.n = {}; }); K.barra(); telaRever(); avisar('Estudo zerado', () => { muda(s => { s.n = a; }); K.barra(); ir('rever'); }); },
+    op(i) { et = et === +i ? -1 : +i; telaOperacao(); }, okop(i) { const k = P.operacao[+i][0]; muda(s => { (s.op[k] ||= {}).ok = !s.op[k].ok; }); telaOperacao(); },
+    zeraop() { const a = cop(S.op); muda(s => { s.op = {}; }); telaOperacao(); avisar('Operação zerada', () => { muda(s => { s.op = a; }); ir('p/operacao'); }); },
+    async copiar() { try { await navigator.clipboard.writeText(textoOp()); avisar('Projeto copiado'); } catch { avisar('O navegador não deixou copiar'); } },
+    campo(d, k) { const ok = !!acerto(d, k); placar('documentos', ok); telaDocumentos({ d, k, ok }); $('#tela').scrollTop = 0; }, limpo() { const ok = !docs.erro; placar('documentos', ok); telaDocumentos({ ok }); }, outrosdocs() { docs = null; telaDocumentos(); },
+    dica() { dica++; pintaDicas(); }, classe: classificou, outroprod() { prod = null; telaClassificar(); }, mostra() { const c = N.achar(N.so(prod[1]).slice(0, 6), 1)[0]; $('#res').innerHTML = `<div class="bloco"><p class="resp">${esc(prod[3])}</p>${linhaN(c, 'verncm')}<div class="acoes"><button class="pil cheia" data-e="outroprod">Outro produto</button></div></div>`; }, denovo() { achado = null; pintaDicas(); pintaAchados(); }, outrocaso: telaCasos,
+    verncm(k) { ir('hoje/' + k); }, atualizar, com: buscarCom, simular(k) { K.simular(k); }, filtro(k) { filtro = k; telaNovidades(); },
+    seguir(c) { muda(s => { if (!s.ncm.some(o => o.c === c)) s.ncm.push({ c, h: [{ d: dia(), ii: N.aliquota(c, dia()).hoje }] }); }); avisar('Acompanhando ' + c); telaNcm(c); },
+    soltar(c) { const i = S.ncm.findIndex(o => o.c === c), o = S.ncm[i]; muda(s => { s.ncm = s.ncm.filter(q => q.c !== c); }); const de = location.hash === '#hoje' ? pintaGuardadas : () => telaNcm(c); de(); avisar(c + ' saiu da lista', () => { muda(s => s.ncm.splice(i, 0, o)); if ($('#guardadas')) pintaGuardadas(); else if ($('#ficha')) telaNcm(c); }); },
+  };
+  function responder(id, ok) { const antes = S.n[id] && cop(S.n[id]); marcar(id, ok); if (ok && !antes?.v) chegou = id; K.barra(); const rev = location.hash === '#rever', p = proximo(); if (rev) { telaRever(); return; } const desfaz = () => { muda(s => { if (antes) s.n[id] = antes; else delete s.n[id]; }); K.barra(); ir('t/' + id); }; avisar(ok ? `Aprendida. Volta em ${DIAS[S.n[id].v - 1] === 1 ? '1 dia' : DIAS[S.n[id].v - 1] + ' dias'}` : 'Volta hoje em Revisar', desfaz); $('#lembra').innerHTML = `<h3>${ok ? 'Aprendida' : 'Volta hoje em Revisar'}</h3><div class="acoes">${ok && p ? `<button class="pil cheia" data-ir="t/${p}">${esc(T.get(p).t)}${ico('frente')}</button>` : ''}<button class="pil" data-ir="estudar">Ver as etapas</button></div>`; }
+  function toque(e, b) { const [a, ...r] = e.split(':'); A[a](...r, b); }
+  function escreve(i) { const [k, r] = i.dataset.escreve.split(':'); if (k === 'busca') { busca = i.value; listar(); } else if (k === 'op') muda(s => { (s.op[r] ||= {}).txt = i.value; }); else if (k === 'achar') { achou = i.value; achado = null; if (N.info()) { pintaDicas(); pintaAchados(); } } else if (k === 'ncm') { procura = i.value; if (N.info()) { pintaProcura(); if ($('#guardadas')) pintaGuardadas(); } } else if (k === 'tipo') { tipo = i.value; sorteia(); } }
+  document.addEventListener('submit', e => { if ('conta' in e.target.dataset) { e.preventDefault(); conferir(); } });
+
+  const PRT = { operacao: telaOperacao, documentos: () => { docs = null; telaDocumentos(); }, classificar: telaClassificar, casos: telaCasos, contas: telaContas };
+  function abrir(aba, arg) { if (aba === 't') return void telaTopico(arg); if (aba === 'p') { const [a, b] = arg.split('/'); return void (PRT[a] || telaPraticar)(b); } if (aba === 'rever') return void telaRever(); if (aba === 'praticar') return void telaPraticar(); if (aba === 'hoje') return void telaHoje(arg); return telaMaterias(); }
+
+  async function teste(espera) {
+    const erros = [], antes = [localStorage.getItem(CH), localStorage.getItem(CD)], ve = (n, c) => { if (!c) erros.push('estudo: ' + n); }; S = novo(); guardar(CH, S);
+    ve('começa sem nada vencido', vencidos().length === 0); marcar('imp-va', true); ve('primeiro acerto volta amanhã', S.n['imp-va'].q === dia(1) && sabe('imp-va') && !vencidos().length); marcar('imp-va', true); ve('segundo acerto volta em 3 dias', S.n['imp-va'].q === dia(3)); marcar('imp-va', false); ve('erro volta hoje', vencidos()[0] === 'imp-va' && !sabe('imp-va'));
+    marcar('imp-ncm', false); marcar('imp-va', false); ve('esquecido vai para o fim da fila', vencidos().at(-1) === 'imp-va' || S.n['imp-va'].e === S.n['imp-ncm'].e);
+    ve('número negativo', numero('-1.234,50') === -1234.5 && numero('R$ 70.000') === 70000 && numero('-R$ 5') === -5 && Number.isNaN(numero('')));
+    for (const t of T.values()) { aula = t.id; passos(t).forEach((n, i) => { passo = i; telaTopico(t.id); if (/NaN|undefined|\[object/.test($('#tela').innerText)) erros.push(t.id + ' ' + n + ': texto quebrado'); if ($('#tela').scrollWidth > $('#tela').clientWidth + 1) erros.push(t.id + ' ' + n + ': rola para o lado'); }); if (!fontes(t).length && t.m.id !== 'eti') erros.push(t.id + ': sem fonte'); } passo = 0; aula = '';
+    for (let i = 0; i < 40; i++) { docs = P.documentos(Math.random, i % 4 === 0); if (docs.erro) ve('erro plantado é aceito', acerto(docs.onde, docs.erro)); telaDocumentos({ ok: true }); }
+    // tocar numa pilha escolhe a etapa e nunca troca de tela
+    location.hash = '#estudar'; await espera(200); const h0 = location.hash; for (let i = TR.length - 1; i >= 0; i--) { const [px, py] = cena.onde(i), cv = $('.mar canvas'), r = cv.getBoundingClientRect(); cv.dispatchEvent(new MouseEvent('click', { clientX: r.left + px, clientY: r.top + py })); ve('pilha ' + (i + 1) + ' escolhe a etapa', sel === i && location.hash === h0 && aberto.has('e' + i) && $('#etapa').innerText.includes(`Etapa ${i + 1} de`)); }
+    // quem abre do zero não vê uso de outra pessoa
+    S.ini = dia(); filtro = 'mudou'; telaNovidades(); ve('sem histórico antes de começar', !$$('#tela details').length && /Nada mudou desde/.test($('#tela').innerText)); S.ini = '2026-01-01'; telaNovidades(); ve('quem já usava vê o histórico', $$('#tela details').length > 5);
+    docs = null; await N.carregar(); for (const p of P.classificar) ve('gabarito existe na tabela: ' + p[0], N.achar(N.so(p[1])).length > 0);
+    for (const c of ['64041100', '72083700', '87034000', '22042100']) { await telaNcm(c); await espera(20); if (/NaN|undefined/.test($('#tela').innerText)) erros.push(c + ': texto quebrado'); if ($('#tela').scrollWidth > $('#tela').clientWidth + 1) erros.push(c + ': rola para o lado'); }
+    [CH, CD].forEach((k, i) => (antes[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, antes[i]))); S = disco(CH, novo()); D = disco(CD, { com: {} }); return erros;
+  }
+  return { abrir, toque, escreve, vencidos, teste, quieto: v => { mudo = v; }, rotas: () => ['estudar', 'rever', 'praticar', 'hoje', 'hoje/novidades', ...Object.keys(PR).map(k => 'p/' + k), ...Object.keys(P.contas).map(k => 'p/contas/' + k), ...T.keys()].map(k => (T.has(k) ? 't/' + k : k)) };
+};
