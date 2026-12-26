@@ -1,15 +1,15 @@
 # cais.ia
 
-Um lugar para aprender e praticar comércio exterior: aulas curtas em etapas, exercícios, simulador de custo de importação e o que mudou no mercado.
+Um lugar para aprender e praticar comércio exterior: aulas curtas em etapas, frases de negociação em inglês, exercícios, simulador de custo de importação e o que mudou no mercado.
 
 ## Abrir
 Baixa a pasta e dá dois cliques em `index.html`. Não precisa instalar nada.
 
-## Teu progresso
-Aulas feitas e operações ficam só no teu navegador. Quem abre pela primeira vez começa do zero. Trocar de navegador ou limpar os dados também começa do zero.
+## O que fica guardado
+O Cais não guarda progresso de estudo. Produtos acompanhados, operações e a escolha de claro ou escuro ficam só no teu navegador.
 
 ## O que se atualiza
-- Dólar, euro, Selic e comércio por produto vêm ao vivo do Banco Central e do Comex Stat, com a data ao lado.
+- O botão Atualizar busca na hora dólar, euro, Selic e Focus no Banco Central, comércio no Comex Stat e manchetes da Agência Brasil e do Canal Rural.
 - Regras, acordos e prazos ficam em `novidades.js`, cada um com fonte, tipo de fonte e o dia em que foi conferido.
 - `python atualizar.py` baixa a tabela NCM e as tarifas.
 

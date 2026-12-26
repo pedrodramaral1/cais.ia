@@ -1,5 +1,5 @@
 // Histórico e prazos: nada sem data, sem fonte ou apontando para aula que não existe, e nenhuma data velha esquecida nas aulas.
-global.window = {}; for (const f of ['materias-1', 'materias-2', 'materias-0', 'materias-3', 'materias-4', 'trechos', 'casos', 'novidades', 'conta', 'impostos', 'ncm', 'dados/ncm', 'imagens']) require(`./${f}.js`);
+global.window = {}; for (const f of ['materias-1', 'materias-2', 'materias-0', 'materias-3', 'materias-4', 'trechos', 'casos', 'aulas', 'novidades', 'conta', 'impostos', 'ncm', 'dados/ncm', 'imagens']) require(`./${f}.js`);
 let ok = 0, ruim = 0; const ve = (n, c) => { if (c) ok++; else { ruim++; console.log('ERRADO', n); } };
 const N = window.Novidades, C = window.Conta || require('./conta.js'), T = window.Materias.flatMap(m => m.topicos), ids = new Set(T.map(t => t.id)), dia = /^20\d\d-\d\d-\d\d$/, d = new Date(), hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 for (const [k, i] of Object.entries(N.itens)) ve('item ' + k, i.n && N.ritmos[i.r] && i.v.length > 15 && dia.test(i.em) && i.em <= hoje && i.t.length && i.t.every(t => ids.has(t)) && (!i.f || /^https:\/\//.test(i.f[1])));
@@ -17,7 +17,10 @@ for (const t of T) ve('nota de prazo fora do lugar: ' + t.id, !('m' in t));
 // toda fonte tem dono conhecido, e nada do computador do dono vai para o site
 for (const x of T) for (const f of window.Fontes(x.id)) ve(`fonte sem selo: ${x.id} ${f[0]}`, f[5] && !/^file:/.test(f[2])); for (const [k, i] of Object.entries(N.itens)) if (i.f) ve('fonte sem selo: ' + k, window.Selo(i.f[1]));
 { const fs = require('fs'); for (const f of fs.readdirSync(__dirname).filter(f => /\.(js|html|css)$/.test(f) && f !== 'local.js')) ve('dado pessoal em ' + f, !/Dropbox|Users.Administrador|Pedro|@gmail/.test(fs.readFileSync(__dirname + '/' + f, 'utf8'))); }
-const texto = JSON.stringify([T, window.Casos, N]); ve('sem travessão longo', !texto.includes('\u2014'));
+// aula da base: pergunta, dois negócios, regra e inglês, curta de propósito. Aula inchada já foi reclamação
+for (const b of window.Base) { const a = window.Aula[b] || [], p = a.join(' ').split(/\s+/).length; ve('aula sem miolo: ' + b, a.length === 6 && a.every(x => x.length > 10)); ve(`aula inchada (${p} palavras): ${b}`, p <= 110); ve('pergunta da aula: ' + b, (a[0] || '').includes('?')); }
+for (const [n, q, f, u] of window.Metodo) ve('método sem fonte: ' + n, q.length > 40 && !f === !u && (!u || /^https:/.test(u)));
+const texto = JSON.stringify([T, window.Casos, window.Aula, window.Metodo, N]); ve('sem travessão longo', !texto.includes('\u2014'));
 // o simulador usa o nome, a unidade e o imposto do produto. Já apareceu "tênis" com código de arroz
 const I = window.Impostos, M = window.NCM; M.usar(window.DadosNCM); const D26 = '2026-12-26', D27 = '2027-01-15';
 ve('arroz parboilizado', M.nome('1006.30.11') === 'Arroz parboilizado' && M.unidade('10063011')[0] === 'quilo' && M.ipi('10063011') === 'NT'); ve('busca acha o arroz certo primeiro', M.achar('arroz parboilizado', 1)[0].k === '10063011');

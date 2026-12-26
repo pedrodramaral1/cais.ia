@@ -17,7 +17,7 @@
   const MODAL = { mar: 'Navio', ar: 'Avião', terra: 'Caminhão' };
   const I = {
     viagem: 'M3 15h18l-2.500 5h-13zM6 15V9h4v6M10 11h4v4M14 7h4v8', cotacoes: 'M4 6h9M4 12h16M4 18h6', exportar: 'M4 20V9l5 3V9l5 3V4h6v16zM17 8v0', cambio: 'M4 9h14l-4-4M20 15H6l4 4', carga: 'M3 8l9-4 9 4v8l-9 4-9-4zM3 8l9 4 9-4M12 12v8', passos: 'M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M12 6.500h8M12 13.500h8M12 20h8M5 20h1',
-    estudar: 'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z', rever: 'M20 11a8 8 0 1 0-2.300 6M20 5v6h-6', praticar: 'M5 3v18M5 5h14l-6 0v6M10.500 11h5v5h-5z', hoje: 'M4 19l5-6 4 3 7-9M15 7h5v5', busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', volta: 'M15 5l-7 7 7 7', frente: 'M9 5l7 7-7 7', baixo: 'M6 9l6 6 6-6', encolher: 'M4 5h16v14H4zM9.500 5v14', lado: 'M4 5h16v14H4zM14.500 5v14', x: 'M6 6l12 12M18 6L6 18', mais: 'M12 5v14M5 12h14',
+    estudar: 'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z', rever: 'M20 11a8 8 0 1 0-2.300 6M20 5v6h-6', praticar: 'M5 3v18M5 5h14l-6 0v6M10.500 11h5v5h-5z', hoje: 'M4 19l5-6 4 3 7-9M15 7h5v5', busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', volta: 'M15 5l-7 7 7 7', frente: 'M9 5l7 7-7 7', baixo: 'M6 9l6 6 6-6', encolher: 'M4 5h16v14H4zM9.500 5v14', lado: 'M4 5h16v14H4zM14.500 5v14', x: 'M6 6l12 12M18 6L6 18', certo: 'M4 12.500l5.500 5.500L20 7', som: 'M4 9h4l5-4v14l-5-4H4zM16.500 8.500a5 5 0 0 1 0 7', tema: 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', mais: 'M12 5v14M5 12h14',
   };
   const ico = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
   const MENU = { estudar: 'Matérias', praticar: 'Praticar', hoje: 'Mercado' };
@@ -187,7 +187,7 @@
   }
 
   /* ---------- câmbio ---------- */
-  const CI = { sem: '#f6f2ea', ndf: '#1f9fb0', futuro: '#d9361f', opcao: '#c49610' };
+  const CI = { sem: 'var(--tinta)', ndf: 'var(--caminho)', futuro: 'var(--tributos)', opcao: 'var(--chegada)' };
   function valorHedge() { if (op.hed.lado === 'compra') { const r = C.importar(op); return r.vaUsd && op.moeda === 'USD' ? r.vaUsd : r.va / dolar(); } const e = C.exportar({ ...op.exp, cambio: dolar() }); return e.usd * Math.max(1, op.exp.quantidade); }
   function dadosHedge() { const h = op.hed, d = dolar(), r2 = v => Math.round(v * 100) / 100; if (!h.ndf) { h.ndf = r2(d * 1.02); h.futuro = r2(d * 1.02); h.strike = r2(d * 1.02); } if (!h.S) h.S = r2(d * 1.08); return { ...h, valor: valorHedge() }; }
   function telaCambio() {
@@ -199,7 +199,7 @@
     const pts = [...Array(61)].map((_, i) => min + (max - min) * i / 60), ks = ['sem', 'ndf', 'futuro', 'opcao'], serie = pts.map(s => C.hedge(h, s)), vs = serie.flatMap(o => ks.map(k => o[k].total)), a = Math.min(...vs), b = Math.max(...vs), X = s => m.e + (s - min) / (max - min) * (W - m.e - m.d), Y = v => m.t + (b - v) / (b - a || 1) * (H - m.t - m.b);
     const r = C.hedge(h, h.S), c = h.lado === 'compra', ord = [...ks].sort((p, q) => (c ? 1 : -1) * (r[p].total - r[q].total)), mil = v => (b >= 1e6 ? f(v / 1e6, 2) + ' mi' : f(v / 1000, 0) + ' mil');
     const curva = k => `<polyline fill="none" stroke="${CI[k]}" stroke-width="2.500" ${k === 'futuro' ? 'stroke-dasharray="7 5"' : ''} points="${pts.map((s, i) => X(s).toFixed(1) + ',' + Y(serie[i][k].total).toFixed(1)).join(' ')}"/>`;
-    const graf = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c ? 'Quanto se paga' : 'Quanto se recebe'} em reais conforme o dólar do dia">${[0, .5, 1].map(k => { const v = a + (b - a) * k; return `<line x1="${m.e}" x2="${W - m.d}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b2a27"/><text x="${m.e - 8}" y="${Y(v) + 5}" text-anchor="end">${mil(v)}</text>`; }).join('')}${[min, d, max].map((s, i) => `<text x="${X(s)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][i]}">R$ ${f(s)}</text>`).join('')}${ks.map(curva).join('')}<line x1="${X(h.S)}" x2="${X(h.S)}" y1="${m.t}" y2="${H - m.b}" stroke="#f6f2ea" stroke-width="1.500"/>${ks.map(k => `<circle cx="${X(h.S)}" cy="${Y(r[k].total)}" r="5.500" fill="${CI[k]}" stroke="#000" stroke-width="2"/>`).join('')}</svg>`;
+    const graf = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c ? 'Quanto se paga' : 'Quanto se recebe'} em reais conforme o dólar do dia">${[0, .5, 1].map(k => { const v = a + (b - a) * k; return `<line x1="${m.e}" x2="${W - m.d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--fio)"/><text x="${m.e - 8}" y="${Y(v) + 5}" text-anchor="end">${mil(v)}</text>`; }).join('')}${[min, d, max].map((s, i) => `<text x="${X(s)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][i]}">R$ ${f(s)}</text>`).join('')}${ks.map(curva).join('')}<line x1="${X(h.S)}" x2="${X(h.S)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--tinta)" stroke-width="1.500"/>${ks.map(k => `<circle cx="${X(h.S)}" cy="${Y(r[k].total)}" r="5.500" fill="${CI[k]}" stroke="var(--fundo)" stroke-width="2"/>`).join('')}</svg>`;
     if (tudo || !$('#graf')) { $('#sai').innerHTML = `<p class="frase" id="fr"></p><p class="fraca" style="font-size:14px;margin:12px 0 4px">${c ? 'Total pago em reais, conforme o dólar no dia do pagamento' : 'Total recebido em reais, conforme o dólar no dia do recebimento'}</p><div class="graf" id="graf"></div><input type="range" class="puxa" id="S" min="${min}" max="${max}" step="0.01" value="${h.S}" aria-label="Dólar no dia"><div id="ins"></div>`; $('#S').oninput = e => { op.hed.S = +e.target.value; pintaCambio(); salvar(); };
       const g = $('#graf'), mv = e => { const q = g.getBoundingClientRect(); op.hed.S = Math.min(max, Math.max(min, min + ((e.clientX - q.left) / q.width * W - m.e) / (W - m.e - m.d) * (max - min))); pintaCambio(); }; g.onpointerdown = e => { g.setPointerCapture(e.pointerId); mv(e); }; g.onpointermove = e => { if (e.buttons) mv(e); }; g.onpointerup = salvar; }
     $('#graf').innerHTML = graf; $('#S').value = h.S; const pior = c ? max : min, rp = C.hedge(h, pior);
@@ -216,7 +216,7 @@
     // de trás para a frente: só o que aparece (frente, topo e lado)
     const porCamada = nc * nl, camadas = Math.ceil(cheias / porCamada) || 0;
     for (let z = 0; z < Math.min(na, camadas); z++) for (let y = nl - 1; y >= 0; y--) for (let x = 0; x < nc; x++) { const ultima = z === camadas - 1, i = z * porCamada + (nl - 1 - y) * nc + x; if (i >= cheias) continue; if (y !== 0 && !ultima && x !== nc - 1 && !(z === camadas - 2)) continue; if (n++ > 2600) continue; const X = x * c, Y = y * l, Z = z * a, g = Math.min(1.2, c * .04), t = .85 + ((x * 7 + z * 13 + y * 5) % 5) * .05, cor = q => `rgb(${230 * t * q | 0},${220 * t * q | 0},${200 * t * q | 0})`; s += poli([P(X, Y, Z + a - g), P(X + c - g, Y, Z + a - g), P(X + c - g, Y + l - g, Z + a - g), P(X, Y + l - g, Z + a - g)], cor(1)) + poli([P(X + c - g, Y, Z), P(X + c - g, Y + l - g, Z), P(X + c - g, Y + l - g, Z + a - g), P(X + c - g, Y, Z + a - g)], cor(.42)) + poli([P(X, Y, Z), P(X + c - g, Y, Z), P(X + c - g, Y, Z + a - g), P(X, Y, Z + a - g)], cor(.7)); }
-    const q = (...p) => `<polyline fill="none" stroke="#1f9fb0" stroke-width="2" points="${p.map(v => P(...v).join()).join(' ')}"/>`, alt = (k.a + k.l * .32) * e + 40;
+    const q = (...p) => `<polyline fill="none" stroke="var(--caminho)" stroke-width="2" points="${p.map(v => P(...v).join()).join(' ')}"/>`, alt = (k.a + k.l * .32) * e + 40;
     const [C0, L0, A0] = [k.c, k.l, k.a]; return `<svg viewBox="0 0 640 ${alt.toFixed(0)}" role="img" aria-label="${r.caixas} caixas no contêiner de ${k.nome}">${q([0, L0, 0], [0, L0, A0], [C0, L0, A0]) + q([0, 0, 0], [0, L0, 0], [C0, L0, 0], [C0, L0, A0])}${s}${q([0, 0, 0], [C0, 0, 0], [C0, 0, A0], [0, 0, A0], [0, 0, 0]) + q([0, 0, A0], [0, L0, A0]) + q([C0, 0, A0], [C0, L0, A0]) + q([C0, 0, 0], [C0, L0, 0])}</svg>`;
   }
   function pintaCarga() {
@@ -240,14 +240,18 @@
   }
 
   /* ---------- operações ---------- */
+  // claro, escuro ou igual ao aparelho. Quem aplica é window.Tela, no index.html, antes de a página aparecer
+  function aparencia() {
+    const d = $('#folha'), v = window.Tela(); d.setAttribute('aria-label', 'Aparência'); d.innerHTML = `<div class="cab"><h3>Aparência</h3><button data-a="fechar" aria-label="Fechar" style="width:44px;height:44px;display:grid;place-items:center">${ico('x')}</button></div><div class="temas" role="radiogroup" aria-label="Aparência">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Igual ao aparelho']].map(([k, n]) => `<button role="radio" class="t-${k}" data-tema="${k}" aria-checked="${v === k}"><i>${v === k ? ico('certo') : ''}</i>${n}</button>`).join('')}</div>`; if (!d.open) d.showModal();
+  }
   function folha() {
-    const d = $('#folha'); d.innerHTML = `<div class="cab"><h3>Operações</h3><button data-a="fechar" aria-label="Fechar" style="width:44px;height:44px;display:grid;place-items:center">${ico('x')}</button></div>${guarda.ops.map(o => `<div class="lin" aria-current="${o.id === op.id}"><button data-op="${o.id}">${esc(o.nome)}</button><button data-apaga="${o.id}" aria-label="Excluir ${esc(o.nome)}">${ico('x')}</button></div>`).join('')}<div class="acoes"><button class="pil cheia" data-a="nova">Nova operação</button><button class="pil" data-a="copiar">Duplicar esta</button></div>`; if (!d.open) d.showModal();
+    const d = $('#folha'); d.setAttribute('aria-label', 'Operações'); d.innerHTML = `<div class="cab"><h3>Operações</h3><button data-a="fechar" aria-label="Fechar" style="width:44px;height:44px;display:grid;place-items:center">${ico('x')}</button></div>${guarda.ops.map(o => `<div class="lin" aria-current="${o.id === op.id}"><button data-op="${o.id}">${esc(o.nome)}</button><button data-apaga="${o.id}" aria-label="Excluir ${esc(o.nome)}">${ico('x')}</button></div>`).join('')}<div class="acoes"><button class="pil cheia" data-a="nova">Nova operação</button><button class="pil" data-a="copiar">Duplicar esta</button></div>`; if (!d.open) d.showModal();
   }
   function trocar(id) { op = guarda.ops.find(o => o.id === id) || guarda.ops[0]; salvar(); }
 
   /* ---------- navegação ---------- */
-  const raiz = () => (ABAS[aba] ? 'praticar' : { t: 'estudar', p: 'praticar' }[aba] || aba);
-  function barra() { $('#barra').innerHTML = `<div class="so marca"><b class="num">Cais</b><button data-a="encolher" aria-label="Encolher a barra">${ico('encolher')}</button></div>` + Object.entries(MENU).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === raiz() ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('') + (raiz() === 'praticar' ? `<div class="so subs">${Object.entries(ABAS).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === aba ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('')}</div>` : ''); }
+  const raiz = () => (ABAS[aba] ? 'praticar' : aba === 'p' && /^(pergunta|metodo)$/.test(arg) ? 'estudar' : { t: 'estudar', p: 'praticar' }[aba] || aba);
+  function barra() { $('#barra').innerHTML = `<div class="so marca"><b class="num">Cais</b><button data-a="encolher" aria-label="Encolher a barra">${ico('encolher')}</button></div>` + Object.entries(MENU).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === raiz() ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('') + `<button class="it" data-a="aparencia" aria-label="Aparência">${ico('tema')}<span>Aparência</span></button>` + (raiz() === 'praticar' ? `<div class="so subs">${Object.entries(ABAS).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === aba ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('')}</div>` : ''); }
   function atualizar() { if (aba === 'viagem') pintaViagem(); else if (aba === 'exportar') pintaExportar(); else if (aba === 'cambio') pintaCambio(true); else if (aba === 'carga') pintaCarga(); }
   function desenhar() { limpar(); limpar = () => {}; barra(); const sim = { viagem: telaViagem, cotacoes: telaCotacoes, exportar: telaExportar, cambio: telaCambio, carga: telaCarga, passos: telaPassos }[aba]; if (sim) { sim(); const v = `<button class="volta" data-ir="praticar" aria-label="Voltar para Praticar">${ico('volta')}</button>`, h = $('.pg > header h2'); if (h) h.outerHTML = `<div class="cz">${v}${h.outerHTML}</div>`; else $('.topo').insertAdjacentHTML('afterbegin', v); } else limpar = estudo.abrir(aba, arg) || (() => {}); $('#tela').scrollTop = 0; }
   // endereço: #tela ou #tela/assunto. t = tópico, p = prática
@@ -279,7 +283,7 @@
   const estudo = window.Estudo({ $, $$, esc, f, rs, us, ler, ico, avisar, ir, barra, mostra, ptax: () => guarda.ptax, dolar: buscarDolar, simular: k => simularProduto(k), fechaLado, abreLado, produtoAtual: () => op.fonte?.k });
 
   const AO = {
-    ops: folha, fechar() { $('#folha').close(); },
+    ops: folha, aparencia, fechar() { $('#folha').close(); },
     nova() { op = nova('Nova operação'); salvar(); $('#folha').close(); painel = 'dados'; aberta = ''; pos = 4; aba = 'viagem'; history.replaceState(null, '', '#viagem'); desenhar(); const i = $('[data-k="nome"]'); i.focus(); i.select(); },
     copiar() { op = { ...JSON.parse(JSON.stringify(op)), id: nova('').id, nome: op.nome + ', cópia' }; salvar(); $('#folha').close(); desenhar(); avisar('Operação duplicada'); },
     encolher() { guarda.larga = !document.documentElement.classList.contains('larga'); document.documentElement.classList.toggle('larga', guarda.larga); salvar(); },
@@ -297,6 +301,7 @@
     else if (d.usar) { const q = op.cotacoes[+d.usar], { notas, nome, ...resto } = q; painel = 'conta'; const antes = JSON.parse(JSON.stringify(op)); Object.assign(op, resto); salvar(); pos = 0; ir('viagem'); setTimeout(() => irPara(4, 3600), 300); avisar(`Simulador com a cotação de ${nome}`, () => { Object.assign(op, antes); salvar(); desenhar(); }); }
     else if (d.tirar) { const i = +d.tirar, q = op.cotacoes.splice(i, 1)[0]; editando = -1; salvar(); pintaCotacoes(); avisar(`${q.nome} excluído`, () => { op.cotacoes.splice(i, 0, q); salvar(); desenhar(); }); }
     else if (d.sentido) { sentido = d.sentido; passoAberto = -1; telaPassos(); } else if (d.passo) { passoAberto = passoAberto === +d.passo ? -1 : +d.passo; const y = $('#tela').scrollTop; telaPassos(); $('#tela').scrollTop = y; } else if (d.ok) { const k = sentido + d.ok; op.passos[k] = !op.passos[k]; salvar(); const y = $('#tela').scrollTop; telaPassos(); $('#tela').scrollTop = y; }
+    else if (d.tema) { window.Tela(d.tema); aparencia(); if (cena) cena.ir(pos); }
     else if (d.op) { trocar(d.op); $('#folha').close(); aberta = ''; desenhar(); }
     else if (d.apaga) { const i = guarda.ops.findIndex(o => o.id === d.apaga), o = guarda.ops.splice(i, 1)[0]; if (!guarda.ops.length) guarda.ops.push(nova('Nova operação')); if (op.id === o.id) op = guarda.ops[0]; guarda.atual = op.id; gravar(guarda); folha(); desenhar(); $('#folha').close(); avisar(`${o.nome} excluída`, () => { guarda.ops.splice(i, 0, o); op = o; guarda.atual = o.id; gravar(guarda); desenhar(); }); }
   });

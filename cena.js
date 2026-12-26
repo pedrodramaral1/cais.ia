@@ -22,12 +22,14 @@ window.Cena = function (cv, aoTocar, op) {
   }
   // as etapas do estudo: lista de aulas por etapa, cada uma { id, on }. A que acabou de ser aprendida desce do guindaste
   function trilha(lista, chegou) { etapas = lista; pos = 1.08; alturas = []; lista.flat().forEach(a => alturas.push(a.on && a.id !== chegou ? 1 : 0)); pedir(); }
+  // no modo claro a mesma cena acontece de dia: céu e água claros, sem lâmpada nem reflexo dela
+  let dia = false;
   const rgb = (c, k, a = 1) => `rgba(${c.map(v => Math.min(255, v * k) | 0).join(',')},${a})`;
-  function luz(px, py, r, a, c = '255,190,90') { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }
-  function reflexo(px, agua, a, t, larg = 3) { const h = (H - agua) * .8; for (let i = 0; i < 9; i++) { const y = agua + 3 + i * h / 9, o = parado ? 0 : Math.sin(t * 1.3 + i * 1.7 + px) * (1 + i * .5); x.fillStyle = `rgba(255,186,84,${a * (1 - i / 10)})`; x.fillRect(px - larg / 2 + o - i * .4, y, larg + i * .8, h / 13); } }
+  function luz(px, py, r, a, c = '255,190,90') { if (dia) return; const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }
+  function reflexo(px, agua, a, t, larg = 3) { if (dia) return; const h = (H - agua) * .8; for (let i = 0; i < 9; i++) { const y = agua + 3 + i * h / 9, o = parado ? 0 : Math.sin(t * 1.3 + i * 1.7 + px) * (1 + i * .5); x.fillStyle = `rgba(255,186,84,${a * (1 - i / 10)})`; x.fillRect(px - larg / 2 + o - i * .4, y, larg + i * .8, h / 13); } }
 
   function guindaste(px, agua, h, t) {
-    x.strokeStyle = '#4a3f2b'; x.lineWidth = 2; const w = h * .3, topo = agua - h, viga = topo + h * .28; x.beginPath();
+    x.strokeStyle = dia ? '#8fa0ab' : '#4a3f2b'; x.lineWidth = 2; const w = h * .3, topo = agua - h, viga = topo + h * .28; x.beginPath();
     x.moveTo(px, agua); x.lineTo(px, viga); x.moveTo(px + w, agua); x.lineTo(px + w, viga); x.moveTo(px, agua - h * .3); x.lineTo(px + w, agua - h * .3); x.lineTo(px, viga); x.lineTo(px + w, viga);
     x.moveTo(px - h * .75, viga); x.lineTo(px + w + h * .3, viga); x.moveTo(px - h * .75, viga + 5); x.lineTo(px + w + h * .3, viga + 5);
     for (let i = 0; i < 12; i++) { const a = px - h * .75 + i * (h * 1.35) / 12; x.moveTo(a, viga + 5); x.lineTo(a + h * .056, viga); }
@@ -36,18 +38,18 @@ window.Cena = function (cv, aoTocar, op) {
     x.fillStyle = '#e0402a'; x.fillRect(px + w * .5 - 1.5, topo - 2, 3, 3);
   }
   function terra(cx, larg, agua, sem, t) { // cidade ao longe, em pontos de luz
-    x.fillStyle = '#0b0a08'; x.fillRect(cx - larg / 2, agua - 7, larg, 7);
+    x.fillStyle = dia ? '#b7c4cb' : '#0b0a08'; x.fillRect(cx - larg / 2, agua - 7, larg, 7); if (dia) { for (let i = 0; i < 46; i++) { const h = 6 + Math.pow(acaso(i * 3 + sem), 3) * H * .1; x.fillStyle = i % 2 ? '#c6d1d7' : '#bccad1'; x.fillRect(cx - larg / 2 + acaso(i + sem) * larg, agua - h, 8 + acaso(i * 7) * 16, h); } return; }
     for (let i = 0; i < 46; i++) { const a = cx - larg / 2 + acaso(i + sem) * larg, b = agua - 4 - Math.pow(acaso(i * 3 + sem), 3) * H * .13; x.fillStyle = `rgba(255,${190 + acaso(i) * 50 | 0},${110 + acaso(i * 7) * 90 | 0},${.35 + acaso(i * 5) * .6})`; x.fillRect(a, b, 2, 2); if (i % 6 === 0) reflexo(a, agua, .13, t, 2); }
   }
   function predio(cx, agua, w, h, aberta, t) {
-    x.fillStyle = '#12100c'; x.fillRect(cx - w / 2, agua - h, w, h); x.strokeStyle = '#5b4c30'; x.lineWidth = 1.5; x.beginPath();
+    x.fillStyle = dia ? '#a9b8c0' : '#12100c'; x.fillRect(cx - w / 2, agua - h, w, h); x.strokeStyle = dia ? '#81929c' : '#5b4c30'; x.lineWidth = 1.5; x.beginPath();
     if (aberta) { x.moveTo(cx - w / 2, agua - h); x.lineTo(cx + w / 2, agua - h); x.stroke(); const pw = w * .34, ph = h * .62, g = x.createLinearGradient(0, agua - ph, 0, agua); g.addColorStop(0, '#ffdf9c'); g.addColorStop(1, '#b8741c'); luz(cx, agua - ph * .4, w * .6, .42); x.fillStyle = g; x.fillRect(cx - pw / 2, agua - ph, pw, ph); reflexo(cx, agua, .5, t, pw * .6); }
     else { const n = 5; for (let i = 0; i < n; i++) { const a = cx - w / 2 + i * w / n; x.moveTo(a, agua - h); x.lineTo(a, agua - h * 1.28); x.lineTo(a + w / n, agua - h); } x.stroke(); for (let i = 0; i < n * 2; i++) { x.fillStyle = i % 3 === 1 ? '#5d4720' : '#ffcf7d'; x.fillRect(cx - w / 2 + 8 + i * (w - 12) / (n * 2), agua - h * .62, (w / n) * .28, h * .2); } luz(cx, agua - h * .5, w * .55, .22); reflexo(cx - w * .25, agua, .25, t); reflexo(cx + w * .2, agua, .25, t); }
   }
 
   // caminhão à noite: a mesma pilha, em cima de uma carreta, com asfalto no lugar da água
   function estrada(agua, t) {
-    const g = x.createLinearGradient(0, agua, 0, H); g.addColorStop(0, '#17150f'); g.addColorStop(1, '#050504'); x.fillStyle = g; x.fillRect(0, agua, W, H - agua); x.fillStyle = 'rgba(255,205,130,.35)'; x.fillRect(0, agua, W, 1.2);
+    const g = x.createLinearGradient(0, agua, 0, H); g.addColorStop(0, dia ? '#aab4ba' : '#17150f'); g.addColorStop(1, dia ? '#dfe5e8' : '#050504'); x.fillStyle = g; x.fillRect(0, agua, W, H - agua); x.fillStyle = 'rgba(255,205,130,.35)'; x.fillRect(0, agua, W, 1.2);
     const y = agua + (H - agua) * .3, vao = 90; for (let i = -1; i < W / vao + 2; i++) { x.fillStyle = 'rgba(246,226,180,.55)'; x.fillRect(i * vao - (pos * 700 + (parado ? 0 : t * 30)) % vao, y, 46, 3); }
   }
   function carreta(x0, L, agua, conves, ch, cw, px) {
@@ -61,11 +63,11 @@ window.Cena = function (cv, aoTocar, op) {
   function desenhar(ms) {
     quadro = 0; if (!viva || !W) return; const t = ms / 1000, dt = Math.min(.05, t - tAnt || .016); tAnt = t;
     const largo = W > 620, agua = H * (largo ? .735 : .715), vao = Math.min(W * 1.15, 900), mundo = e => W / 2 + (e - pos) * vao;
-    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-    const h = x.createLinearGradient(0, agua - H * .35, 0, agua); h.addColorStop(0, 'rgba(60,34,8,0)'); h.addColorStop(1, `rgba(74,42,10,${.75 - .45 * Math.max(0, 1 - Math.abs(pos - 2))})`); x.fillStyle = h; x.fillRect(0, agua - H * .35, W, H * .35);
-    const g = x.createLinearGradient(0, agua, 0, H); g.addColorStop(0, '#0d1214'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, agua, W, H - agua);
+    dia = document.documentElement.classList.contains('claro'); x.fillStyle = dia ? '#fff' : '#000'; x.fillRect(0, 0, W, H);
+    const h = x.createLinearGradient(0, agua - H * .35, 0, agua); h.addColorStop(0, dia ? 'rgba(214,232,240,0)' : 'rgba(60,34,8,0)'); h.addColorStop(1, dia ? '#d6e8f0' : `rgba(74,42,10,${.75 - .45 * Math.max(0, 1 - Math.abs(pos - 2))})`); x.fillStyle = h; x.fillRect(0, agua - H * .35, W, H * .35);
+    const g = x.createLinearGradient(0, agua, 0, H); g.addColorStop(0, dia ? '#a5c8d4' : '#0d1214'); g.addColorStop(1, dia ? '#fff' : '#000'); x.fillStyle = g; x.fillRect(0, agua, W, H - agua);
     const deCaminhao = modo === 'terra'; if (deCaminhao) estrada(agua, t);
-    const noMar = Math.max(0, 1 - Math.abs(pos - 2) * 1.2); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(235,240,240,${noMar * acaso(i) * .7})`; x.fillRect(acaso(i * 3) * W, acaso(i * 9) * agua * .8, 1.4, 1.4); }
+    const noMar = Math.max(0, 1 - Math.abs(pos - 2) * 1.2); if (!dia) for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(235,240,240,${noMar * acaso(i) * .7})`; x.fillRect(acaso(i * 3) * W, acaso(i * 9) * agua * .8, 1.4, 1.4); }
     terra(mundo(.45), vao * 1.9, agua, 3, t); terra(mundo(3.55), vao * 1.9, agua, 90, t);
     const gh = Math.min(H * .46, 300);
     predio(mundo(0) - Math.min(W * .3, 330), agua, Math.min(W * .4, 270), H * .13, false, t);
@@ -104,7 +106,7 @@ window.Cena = function (cv, aoTocar, op) {
       x.globalAlpha = 1;
     });
     nomes(px, conves, cw, ch, porEt);
-    if (!deCaminhao) for (let i = 0; i < 26; i++) { const y = agua + 10 + acaso(i) * (H - agua), a = (acaso(i * 3) * W * 1.3 + (parado ? 0 : t * 5) - pos * vao * .5 % W + W * 3) % (W * 1.2) - W * .1; x.fillStyle = `rgba(255,205,130,${.05 + acaso(i * 11) * .08})`; x.fillRect(a, y, 18 + acaso(i * 7) * 46, 1); }
+    if (!deCaminhao) for (let i = 0; i < 26; i++) { const y = agua + 10 + acaso(i) * (H - agua), a = (acaso(i * 3) * W * 1.3 + (parado ? 0 : t * 5) - pos * vao * .5 % W + W * 3) % (W * 1.2) - W * .1; x.fillStyle = `rgba(${dia ? '255,255,255' : '255,205,130'},${(dia ? .3 : .05) + acaso(i * 11) * .08})`; x.fillRect(a, y, 18 + acaso(i * 7) * 46, 1); }
     if (!parado || mexe) pedir();
   }
   const letra = p => { x.font = `${p} ${W > 620 ? 15 : 14}px Texto, sans-serif`; };
@@ -116,8 +118,8 @@ window.Cena = function (cv, aoTocar, op) {
     [...L].sort((p, q) => q.ate - p.ate).forEach(g => {
       if (alvo && alvo.grupo !== g.g) return; const [n, v] = op.nome(g.g, alvo ? alvo.id : ''), cheio = alvo || W > 620, h = cheio ? 36 : 18; letra('600'); const w = Math.max(x.measureText(n).width, cheio ? x.measureText(v).width : 0), cx = Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, (g.a + g.b) / 2)), e = cx - w / 2 - 5, d = cx + w / 2 + 5;
       let y = conves - Math.max(...L.filter(o => o.a < d && o.b > e).map(o => o.ate)) * ch - 9; for (let k = 0; k < 4; k++) postos.forEach(o => { if (o.e < d && o.d > e && y > o.y - o.h && y - h < o.y) y = o.y - o.h - 3; }); postos.push({ e, d, y, h });
-      if (y - h > conves - (g.ate + 1) * ch - 50 === false) { x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, y + 5); x.lineTo(cx, conves - g.ate * ch - 3); x.stroke(); }
-      x.fillStyle = '#fff'; if (cheio) { x.fillText(n, cx, y - 18); letra('500'); x.fillText(v, cx, y); } else x.fillText(n, cx, y);
+      if (y - h > conves - (g.ate + 1) * ch - 50 === false) { x.strokeStyle = dia ? 'rgba(15,20,25,.35)' : 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, y + 5); x.lineTo(cx, conves - g.ate * ch - 3); x.stroke(); }
+      x.fillStyle = dia ? '#0f1419' : '#fff'; if (cheio) { x.fillText(n, cx, y - 18); letra('500'); x.fillText(v, cx, y); } else x.fillText(n, cx, y);
     });
   }
   // seis pilhas de aulas e o guindaste segurando a próxima da etapa escolhida
@@ -129,10 +131,10 @@ window.Cena = function (cv, aoTocar, op) {
       e.forEach((q, i) => {
         const k = n++, y = conves - (i + 1) * alto; if (q.on && alturas[k] < 1) alturas[k] = parado || alturas[k] > .996 ? 1 : alturas[k] + (1 - alturas[k]) * Math.min(1, dt * 3.4);
         if (!q.on || alturas[k] < 1) { x.strokeStyle = on ? 'rgba(246,242,234,.85)' : 'rgba(200,192,176,.42)'; x.lineWidth = 1; x.strokeRect(a + .5, y + 1.5, larg - 1, alto - 3); }
-        if (q.on) caixa(a, y - (1 - alturas[k]) * (H * .3), COR.caminho, on ? 1.12 : .62, on ? .6 : .25);
+        if (q.on && dia && !on) { x.fillStyle = '#fff'; x.fillRect(a, y + 1, larg, alto - 2); } x.globalAlpha = dia && !on ? .42 : 1; if (q.on) caixa(a, y - (1 - alturas[k]) * (H * .3), COR.caminho, on ? 1.12 : dia ? .9 : .62, on ? .6 : .25); x.globalAlpha = 1;
       });
-      const cy = conves - e.length * alto - 12; letra(on ? '700' : '500'); x.textAlign = 'center'; x.fillStyle = on ? '#ffc25a' : '#fff'; if (!(on && prox >= 0)) x.fillText(prox < 0 ? `${s + 1} ✓` : s + 1, a + larg / 2, cy);
-      if (on) { x.fillStyle = '#ffc25a'; x.fillRect(a, conves + 5, larg, 3); }
+      const cy = conves - e.length * alto - 12; letra(on ? '700' : '500'); x.textAlign = 'center'; x.fillStyle = on ? (dia ? '#8a5a00' : '#ffc25a') : dia ? '#0f1419' : '#fff'; if (!(on && prox >= 0)) x.fillText(s + 1, a + larg / 2, cy);
+      if (on) { x.fillStyle = dia ? '#8a5a00' : '#ffc25a'; x.fillRect(a, conves + 5, larg, 3); }
       if (on && prox >= 0) {
         // o trole corre até a pilha escolhida; a carga balança e desce até quase encostar no lugar dela
         const alvo = a; if (trole === null || parado) { trole = alvo; carga = 1; } else { const d = alvo - trole; trole += d * Math.min(1, dt * 5); carga += ((Math.abs(d) < 3 ? 1 : 0) - carga) * Math.min(1, dt * 5); }

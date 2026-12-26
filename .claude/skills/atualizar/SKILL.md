@@ -1,9 +1,9 @@
 ---
 name: atualizar
-description: Pesquisa o que vale hoje em cada ponto do Cais que tem prazo de validade, corrige aulas e contas que ficaram velhas e guarda a rodada no histórico (novidades.js). Usar quando a pessoa apertar Atualizar no Cais, ou disser "atualiza o Cais", "o que mudou no comex", "tem novidade".
+description: Pesquisa o que vale hoje em cada ponto do Cais que tem prazo de validade, corrige aulas e contas que ficaram velhas e guarda a rodada no histórico (novidades.js). O botão Atualizar da página busca só números e notícias; esta skill cuida das regras e das tarifas. Usar quando a pessoa disser "atualiza o Cais", "o que mudou no comex", "tem novidade".
 ---
 
-A pessoa apertou Atualizar. O pedido já é a autorização para pesquisar e corrigir os arquivos desta pasta. Não perguntar nada no meio. Não commitar nem publicar.
+O pedido já é a autorização para pesquisar e corrigir os arquivos desta pasta. Não perguntar nada no meio. Não commitar nem publicar.
 
 ## 1. Ler
 Trabalhar na pasta que o pedido cita. O Cais pode não estar salvo no git: uma cópia (worktree) nasce sem ele, e o que se grava lá a pessoa não vê.
