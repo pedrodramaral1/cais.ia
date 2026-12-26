@@ -37,6 +37,13 @@ Aula do assunto que mudou ganha foto nova. O Mercado não leva foto. O dono é `
 - Olhar a foto antes: tem que mostrar o assunto, sem rosto identificável em primeiro plano. Foto ilustrativa não pode fingir ser do fato: a legenda diz o lugar e o ano.
 - A API limita: um pedido por vez, 1 segundo entre eles, e esperar quando vier "too busy".
 
+### Vídeos
+Em toda rodada, procurar vídeo recente para as aulas do assunto que mudou e para as que só têm vídeo com mais de 2 anos. O dono é `materias-4.js`: `Videos` (por aula) e `VideoPalavra` (um por palavra). Não entra no histórico: nada em `novidades.js`.
+- Só entra com quem fala identificado no canal ou na descrição, e profissional, professor, empresa ou órgão da área. Sem autor claro, fica fora.
+- Ler a legenda antes. Descartar o que contradiz a aula ou a regra de hoje. Conferir data, duração e se o vídeo abre.
+- Recente não é melhor por si: trocar o antigo só se o novo ensina o mesmo assunto igual ou melhor. Dizer na linha se é em inglês ou se foi gravado antes de uma mudança.
+- Mudou a regra: reler também a aula em `resumos.js`.
+
 ## 4. Guardar, por último
 Rodada nova no começo de `rodadas`, mesmo que nada tenha mudado: `d`, `num`, `mudou`, `igual` (só o que foi pesquisado hoje e não mudou) e `falta`. Cada linha de `mudou` diz como estava, como é, e o que isso muda para quem trabalha com trading de alimentos. As rodadas antigas não se apagam nem se reescrevem. `novidades.js` é o último arquivo a gravar: é por ele que a página percebe que acabou.
 
