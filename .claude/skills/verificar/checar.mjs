@@ -25,6 +25,7 @@ const alvo = resolve(args.find(a => !a.startsWith('--')) || join(RAIZ, 'index.ht
 if (!existsSync(alvo)) { console.error('Arquivo não encontrado: ' + alvo); sair(1); }
 
 const LARGURAS = [
+  { nome: '320x640', w: 320, h: 640, mobile: true },
   { nome: '375x812', w: 375, h: 812, mobile: true },
   { nome: '390x844', w: 390, h: 844, mobile: true },
   { nome: '1280x800', w: 1280, h: 800, mobile: false },
