@@ -25,6 +25,9 @@ Item que mudou: procurar o valor antigo em todos os arquivos (`grep`) e corrigir
 - valor de hoje e data de conferência: `novidades.js`, `itens`; datas: `agenda`, com o que vai acontecer e o que já aconteceu nos últimos 45 dias. Evento que passou fica, com o título no passado
 - dia em que a CBS entra: `NOVA` em `conta.js`
 - PIS, Cofins e CBS de cada produto: `impostos.js`. Conferir se as leis citadas no topo mudaram, e o acréscimo da Cofins de cada ano (`QUANTO`)
+- regra de entrada de cada país: `venko.js`, terceiro item de cada linha em `compras`. Reler todas e só então mudar `em`. `pausa` (Ramadã) precisa do ano novo
+- mercado, regra e feriado de cada país: `venko-mais.js` (`folga` precisa do ano novo)
+- situação de Suez, Ormuz e Panamá: `h` de cada ponto em `rotas.js`. Reler as três e só então mudar `em`
 - texto da aula: `materias-*.js`; caso e modelo de caderno: `casos.js`; fonte: `trechos.js`
 
 Item conferido sem mudança: só `em` recebe a data de hoje. Não conferido: `em` fica como está e o motivo vai para `falta`. Nunca pôr a data de hoje no que não foi conferido.

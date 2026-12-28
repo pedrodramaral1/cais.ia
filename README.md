@@ -11,6 +11,7 @@ O Cais não guarda progresso de estudo. Produtos acompanhados, operações e a e
 ## O que se atualiza
 - O botão Atualizar busca na hora dólar, euro, Selic e Focus no Banco Central, comércio no Comex Stat e manchetes da Agência Brasil e do Canal Rural.
 - Regras, acordos e prazos ficam em `novidades.js`, cada um com fonte, tipo de fonte e o dia em que foi conferido.
+- A parte Venko (produtos, a venda passo a passo e como se negocia em 12 países) fica em `venko.js` e `venko-mais.js`; as rotas do navio, em `rotas.js`. É estudo com fonte pública, sem vínculo com a empresa.
 - `python atualizar.py` baixa a tabela NCM e as tarifas.
 
 É material de estudo. Antes de fechar um negócio, confere na fonte oficial.

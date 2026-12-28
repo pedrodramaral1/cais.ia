@@ -7,6 +7,8 @@ window.Estudo = function (K) {
   const T = new Map(); M.forEach(m => m.topicos.forEach(t => T.set(t.id, { ...t, m })));
   const COR = { operacao: 'caminho', dinheiro: 'chegada', mundo: 'mercadoria', metodo: 'tributos' }, AREA = { operacao: 'Operação', dinheiro: 'Dinheiro', mundo: 'Mundo', metodo: 'Método' };
   const SIM = { viagem: 'Simular a importação', cotacoes: 'Comparar cotações', exportar: 'Calcular o preço', cambio: 'Travar o dólar', carga: 'Encher o contêiner', passos: 'Ver o passo a passo', hoje: 'Ver o dado de hoje' };
+  // toda voz do site sai na velocidade fast do English Course: 1,2.
+  const RAPIDO = 1.2;
   const dia = (k = 0) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const data = s => { const [a, m, d] = s.split('-'); return d ? `${d}/${m}/${a}` : `${m}/${a}`; };
   const cop = o => JSON.parse(JSON.stringify(o)), mistura = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -215,7 +217,7 @@ window.Estudo = function (K) {
   let indo = null, ocupado = false; const recarregar = () => (indo ||= buscarTudo().finally(() => { indo = null; }));
   async function buscarTudo() {
     pedindo = 'ind'; pintaInd(); K.dolar(); const a = new Date().getFullYear(), falhou = [], tenta = async (n, k, fn) => { try { const v = await fn(); salvaD(d => { (d.ind ||= {})[k] = v; }); } catch { falhou.push(n); } pintaInd(); };
-    await Promise.all([tenta('dólar', 'usd', () => N.bc(1)), tenta('euro', 'eur', () => N.bc(21619)), tenta('Selic', 'selic', () => N.bc(432)), tenta('Focus', 'focus', () => N.focus([a, a + 1])), tenta('Comex Stat', 'bal', N.balanca), noticias().catch(() => { falhou.push('notícias'); })]);
+    await Promise.all([tenta('dólar', 'usd', () => N.bc(1)), tenta('euro', 'eur', () => N.bc(21619)), tenta('Selic', 'selic', () => N.bc(432)), tenta('Focus', 'focus', () => N.focus([a, a + 1])), tenta('Comex Stat', 'bal', N.balanca), N.mundo(window.VenkoVendas).then(v => salvaD(d => { d.vk = v; })).catch(() => { falhou.push('vendas por país'); }), noticias().catch(() => { falhou.push('notícias'); })]);
     pedindo = ''; salvaD(d => { d.ind ||= {}; d.ind.em = Date.now(); d.ind.falhou = falhou.join(', '); if (falhou.length < 6) d.ind.dia = dia(); }); pintaInd();
   }
   /* ---------- notícias: manchetes dos sites que deixam o navegador ler. Só o que toca comércio exterior; o texto fica no site deles ---------- */
@@ -283,7 +285,7 @@ window.Estudo = function (K) {
     lado(k) { lado = k; listar(); }, passo(i) { passo = +i; telaTopico(aula); $('#tela').scrollTop = 0; }, abreconta() { $('#conta').className = 'bloco'; novaConta(T.get(aula).ex); },
     palavra(k, b) { $$('.pals .pil').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pal').innerHTML = `<b>${esc(k)}</b>: ${esc(window.Palavras[k])}.${window.VideoPalavra[k] ? video(window.VideoPalavra[k]) : ''}`; }, grupo(k) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); if (k[0] === 'e' && TR[k.slice(1)] && aberto.has(k)) { sel = +k.slice(1); pintaEtapa(); } const p = $('.painel'), y = p.scrollTop; listar(); p.scrollTop = y; },
     ver(id) { visto = true; const t = T.get(id); $('#lembra').innerHTML = escrita(t); },
-    ouvir(id) { const v = speechSynthesis, u = new SpeechSynthesisUtterance(AU[id][4]); u.lang = 'en-US'; u.rate = .9; const m = v.getVoices().find(x => /^en[-_]US/i.test(x.lang)); if (m) u.voice = m; v.cancel(); v.speak(u); },
+    ouvir(id) { const v = speechSynthesis, u = new SpeechSynthesisUtterance(AU[id][4]); u.lang = 'en-US'; u.rate = RAPIDO; const m = v.getVoices().find(x => /^en[-_]US/i.test(x.lang)); if (m) u.voice = m; v.cancel(); v.speak(u); },
     mostraq(b) { b.hidden = true; $('.sorteio .resp').hidden = false; }, outraq: telaPergunta,
     caso(id, k, i, b) { const c = perg(T.get(id), +k), ok = +i === c[2]; if (ok) b.classList.add('boa'); resolver(b, c[2], c[3]); },
     fonte(i) { const [nome, o, u, ler, , , k, pg] = window.Fontes(aula)[i]; L.abrir({ a: aula, k, pg, nome, u, ler, slide: /^slide/.test(o) }); },
@@ -301,11 +303,12 @@ window.Estudo = function (K) {
     soltar(c) { const i = S.ncm.findIndex(o => o.c === c), o = S.ncm[i]; muda(s => { s.ncm = s.ncm.filter(q => q.c !== c); }); const de = location.hash === '#hoje' ? pintaGuardadas : () => telaNcm(c); de(); avisar(c + ' saiu da lista', () => { muda(s => s.ncm.splice(i, 0, o)); if ($('#guardadas')) pintaGuardadas(); else if ($('#ficha')) telaNcm(c); }); },
   };
   function toque(e, b) { const [a, ...r] = e.split(':'); A[a](...r, b); }
-  function escreve(i) { const [k, r] = i.dataset.escreve.split(':'); if (k === 'busca') { busca = i.value; listar(); } else if (k === 'op') muda(s => { (s.op[r] ||= {}).txt = i.value; }); else if (k === 'achar') { achou = i.value; achado = null; if (N.info()) { pintaDicas(); pintaAchados(); } } else if (k === 'ncm') { procura = i.value; if (N.info()) { pintaProcura(); if ($('#guardadas')) pintaGuardadas(); } } else if (k === 'tipo') { tipo = i.value; sorteia(); } }
+  function escreve(i) { const [k, r] = i.dataset.escreve.split(':'); if (k === 'vk') VK.escreve(r, i.value); else if (k === 'busca') { busca = i.value; listar(); } else if (k === 'op') muda(s => { (s.op[r] ||= {}).txt = i.value; }); else if (k === 'achar') { achou = i.value; achado = null; if (N.info()) { pintaDicas(); pintaAchados(); } } else if (k === 'ncm') { procura = i.value; if (N.info()) { pintaProcura(); if ($('#guardadas')) pintaGuardadas(); } } else if (k === 'tipo') { tipo = i.value; sorteia(); } }
   document.addEventListener('submit', e => { if ('conta' in e.target.dataset) { e.preventDefault(); conferir(); } });
 
+  const VK = window.TelaVenko({ $, $$, f, ico, esc, tela, item, tabela, data, dia, mistura, ler: K.ler, RAPIDO, D: () => D, dolar: () => K.ptax()?.USD, opcoes: resolver }); Object.assign(A, VK.A);
   const PRT = { embarque: telaEmbarque, operacao: telaOperacao, documentos: () => { docs = null; telaDocumentos(); }, classificar: telaClassificar, casos: telaCasos, contas: telaContas, pergunta: telaPergunta, metodo: telaMetodo };
-  function abrir(aba, arg) { window.speechSynthesis?.cancel(); if (aba === 't') return void telaTopico(arg); if (aba === 'p') { const [a, b] = arg.split('/'); const sai = (PRT[a] || telaPraticar)(b); return typeof sai === 'function' ? sai : undefined; } if (aba === 'praticar') return void telaPraticar(); if (aba === 'hoje') return void telaHoje(arg); return telaMaterias(); }
+  function abrir(aba, arg) { window.speechSynthesis?.cancel(); if (aba === 't') return void telaTopico(arg); if (aba === 'p') { const [a, b] = arg.split('/'); const sai = (PRT[a] || telaPraticar)(b); return typeof sai === 'function' ? sai : undefined; } if (aba === 'praticar') return void telaPraticar(); if (aba === 'hoje') return void telaHoje(arg); if (aba === 'venko') return VK.abrir(arg); return telaMaterias(); }
 
   async function teste(espera) {
     const erros = [], antes = [localStorage.getItem(CH), localStorage.getItem(CD)], ve = (n, c) => { if (!c) erros.push('estudo: ' + n); }; S = novo(); guardar(CH, S);
@@ -315,6 +318,7 @@ window.Estudo = function (K) {
     aula = ''; telaTopico('bas-mapa'); ve('a aula tem pergunta, dois negócios, regra e inglês', $$('.dois>div').length === 2 && $$('.topico .serve').length === 2 && !!$('.en') && !!$('.rs')); A.ver('bas-mapa'); ve('a resposta aparece', !!$('#lembra .resp'));
     for (const id of B) { aula = ''; telaTopico(id); ve('vídeo e fonte à vista, sem gaveta: ' + id, $$('.fts a, .fts .fa').length > 0 && $$('.fts a, .fts .fa').every(x => !x.closest('details') && x.getClientRects().length)); }
     telaTopico('log-exportar'); for (const k of Object.keys(window.Palavras)) { A.palavra(k, null); ve('palavra com vídeo: ' + k, /youtube\.com\/watch\?v=[\w-]{11}$/.test($('#pal a')?.href || '')); } A.passo(1); ve('os exercícios abrem', !!$('.opc') && !$('#lembra')); A.passo(0); ve('volta para a aula', !!$('#lembra'));
+    VK.teste(ve);
     ve('abrir aula não guarda progresso', localStorage.getItem(CH) === JSON.stringify(novo())); for (let i = 0; i < 6; i++) { telaPergunta(); ve('a resposta começa escondida', $('.sorteio .resp').hidden); A.mostraq($('[data-e="mostraq"]')); ve('a resposta aparece no sorteio', $('.sorteio .resp').innerText.length > 5); }
     ve('nada abre o Claude', !document.documentElement.innerHTML.includes('claude:' + '//')); ve('notícia filtrada', lerFeed('x', '<rss><item><title>Exportações de arroz sobem</title><link>https://www.canalrural.com.br/a/</link><pubDate>Sat, 26 Dec 2026 10:00:00 +0000</pubDate></item><item><title>Incêndio em Porto Belo</title><link>https://www.canalrural.com.br/b/</link><pubDate>Sat, 26 Dec 2026 10:00:00 +0000</pubDate></item><item><title>Dólar cai</title><link>javascript:1</link><pubDate>Sat, 26 Dec 2026 10:00:00 +0000</pubDate></item></rss>').length === 1);
     // o embarque inteiro: a pior sequência, a melhor, e desfazer
@@ -327,5 +331,5 @@ window.Estudo = function (K) {
     for (const c of ['64041100', '72083700', '87034000', '22042100']) { await telaNcm(c); await espera(20); if (/NaN|undefined/.test($('#tela').innerText)) erros.push(c + ': texto quebrado'); if ($('#tela').scrollWidth > $('#tela').clientWidth + 1) erros.push(c + ': rola para o lado'); }
     [CH, CD].forEach((k, i) => (antes[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, antes[i]))); S = disco(CH, novo()); D = disco(CD, { com: {} }); return erros;
   }
-  return { abrir, toque, escreve, teste, quieto: v => { mudo = v; }, rotas: () => ['estudar', 'praticar', 'hoje', 'hoje/novidades', ...[...Object.keys(PR), 'pergunta', 'metodo'].map(k => 'p/' + k), ...Object.keys(P.contas).map(k => 'p/contas/' + k), ...T.keys()].map(k => (T.has(k) ? 't/' + k : k)) };
+  return { abrir, toque, escreve, teste, quieto: v => { mudo = v; }, rotas: () => [...VK.rotas(), 'estudar', 'praticar', 'hoje', 'hoje/novidades', ...[...Object.keys(PR), 'pergunta', 'metodo'].map(k => 'p/' + k), ...Object.keys(P.contas).map(k => 'p/contas/' + k), ...T.keys()].map(k => (T.has(k) ? 't/' + k : k)) };
 };

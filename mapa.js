@@ -24,10 +24,10 @@ window.Mapa = (function () {
       ['Peru', [-77.2, -12], 'Vizinho por terra, longe por mar: a volta pelo sul ou o Panamá. Compra arroz de Pelotas.', [[-62, -46], [-66, -54], [-72, -55.5], [-77, -48], [-76, -30], [-77.2, -12]]],
       ['Canal do Panamá', [-79.7, 9], 'Atalho entre o Atlântico e o Pacífico. Usa água doce: em ano de seca passa menos navio.'],
       ['Canal de Suez', [32.5, 30], 'Atalho entre a Europa e a Ásia. Sem ele, o navio dá a volta na África.']] } };
-  return function (el, tipo) {
+  const curva = p => p.map((a, i) => { if (!i) return 'M' + a; if (i === p.length - 1) return 'L' + a; const n = p[i + 1]; return `Q${a} ${(a[0] + n[0]) / 2},${(a[1] + n[1]) / 2}`; }).join(''), vira = p => p.map(([a, b]) => [a, -b]);
+  return mapa;
+  function mapa(el, tipo) {
     const d = D[tipo], C = window.Contornos, [x, y, w, h] = d.v, k = w / Math.max(el.clientWidth, 300);
-    const curva = p => p.map((a, i) => { if (!i) return 'M' + a; if (i === p.length - 1) return 'L' + a; const n = p[i + 1]; return `Q${a} ${(a[0] + n[0]) / 2},${(a[1] + n[1]) / 2}`; }).join('');
-    const vira = p => p.map(([a, b]) => [a, -b]);
     el.innerHTML = `<svg viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${tipo === 'portos' ? 'Mapa dos portos do Brasil' : 'Mapa das rotas que saem de Rio Grande'}"><path class="terra" d="${tipo === 'portos' ? C.vizinhos : C.mundo}"/><path class="br" d="${C.brasil}"/><path class="rota" d=""/>${tipo === 'mundo' ? `<circle class="casa" cx="${RG[0]}" cy="${-RG[1]}" r="${4 * k}"/>` : ''}${d.l.map((o, i) => `<g data-i="${i}"><circle class="toque" cx="${o[1][0]}" cy="${-o[1][1]}" r="${(tipo === 'portos' ? 13 : 18) * k}"/><circle class="pino" cx="${o[1][0]}" cy="${-o[1][1]}" r="${4.5 * k}"/></g>`).join('')}</svg><p role="status"></p><div class="acoes">${d.l.map((o, i) => `<button type="button" class="pil" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
     const sel = i => { const o = d.l[i]; el.querySelectorAll('[data-i]').forEach(e => { const on = +e.dataset.i === i; e.classList.toggle('on', on); if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', on); }); el.querySelector('p').innerHTML = `<b>${o[0]}.</b> ${o[2]}`; const r = el.querySelector('.rota'); r.setAttribute('d', o[3] ? curva(vira([RG, ...o[3]])) : ''); };
     el.onclick = e => { const g = e.target.closest('[data-i]'); if (g) sel(+g.dataset.i); }; sel(d.ini);

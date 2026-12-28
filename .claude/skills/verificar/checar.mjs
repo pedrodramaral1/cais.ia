@@ -42,7 +42,7 @@ const CHECAR = `(() => {
   const fora = [...document.body.querySelectorAll('*')].filter(e => { if (!visivel(e)) return false; const r = e.getBoundingClientRect(); return (r.right > W + 1 || r.left < -1) && !rolaLado(e) && !e.closest('svg'); });
   for (const e of fora.filter(e => !fora.includes(e.parentElement)).slice(0, 5)) { const r = e.getBoundingClientRect(); out.push({ regra: 'conteúdo saindo da tela', detalhe: desc(e) + ': de ' + Math.round(r.left) + ' a ' + Math.round(r.right) + ' px' }); }
   const comTexto = [...document.body.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && visivel(e));
-  for (const e of comTexto) { const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 12) out.push({ regra: 'texto abaixo de 12 px', detalhe: desc(e) + ': ' + fs + ' px' }); }
+  for (const e of comTexto) { const fs = Math.round(parseFloat(getComputedStyle(e).fontSize) * (e.ownerSVGElement ? e.getScreenCTM().a : 1) * 10) / 10; if (fs < 12) out.push({ regra: 'texto abaixo de 12 px', detalhe: desc(e) + ': ' + fs + ' px' }); }
   for (const e of document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select')) { if (!visivel(e)) continue; const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 16) out.push({ regra: 'campo abaixo de 16 px (iPhone dá zoom)', detalhe: desc(e) + ': ' + fs + ' px' }); }
   const inter = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button],[tabindex]:not([tabindex="-1"])')].filter(visivel);
   for (const e of inter) {

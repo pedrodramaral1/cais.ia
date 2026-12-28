@@ -17,10 +17,10 @@
   const MODAL = { mar: 'Navio', ar: 'Avião', terra: 'Caminhão' };
   const I = {
     viagem: 'M3 15h18l-2.500 5h-13zM6 15V9h4v6M10 11h4v4M14 7h4v8', cotacoes: 'M4 6h9M4 12h16M4 18h6', exportar: 'M4 20V9l5 3V9l5 3V4h6v16zM17 8v0', cambio: 'M4 9h14l-4-4M20 15H6l4 4', carga: 'M3 8l9-4 9 4v8l-9 4-9-4zM3 8l9 4 9-4M12 12v8', passos: 'M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M12 6.500h8M12 13.500h8M12 20h8M5 20h1',
-    estudar: 'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z', rever: 'M20 11a8 8 0 1 0-2.300 6M20 5v6h-6', praticar: 'M5 3v18M5 5h14l-6 0v6M10.500 11h5v5h-5z', hoje: 'M4 19l5-6 4 3 7-9M15 7h5v5', busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', volta: 'M15 5l-7 7 7 7', frente: 'M9 5l7 7-7 7', baixo: 'M6 9l6 6 6-6', encolher: 'M4 5h16v14H4zM9.500 5v14', lado: 'M4 5h16v14H4zM14.500 5v14', x: 'M6 6l12 12M18 6L6 18', certo: 'M4 12.500l5.500 5.500L20 7', som: 'M4 9h4l5-4v14l-5-4H4zM16.500 8.500a5 5 0 0 1 0 7', tema: 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', mais: 'M12 5v14M5 12h14',
+    venko: 'M8.500 3.500h7l-2 4c4 2 5 5.500 5 8.500 0 3-1.500 4.500-4 4.500h-5c-2.500 0-4-1.500-4-4.500 0-3 1-6.500 5-8.500zM10.500 7.500h3M9 14c2-1 4 1 6 0', estudar: 'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z', rever: 'M20 11a8 8 0 1 0-2.300 6M20 5v6h-6', praticar: 'M5 3v18M5 5h14l-6 0v6M10.500 11h5v5h-5z', hoje: 'M4 19l5-6 4 3 7-9M15 7h5v5', busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', volta: 'M15 5l-7 7 7 7', frente: 'M9 5l7 7-7 7', baixo: 'M6 9l6 6 6-6', encolher: 'M4 5h16v14H4zM9.500 5v14', lado: 'M4 5h16v14H4zM14.500 5v14', x: 'M6 6l12 12M18 6L6 18', certo: 'M4 12.500l5.500 5.500L20 7', som: 'M4 9h4l5-4v14l-5-4H4zM16.500 8.500a5 5 0 0 1 0 7', tema: 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', mais: 'M12 5v14M5 12h14',
   };
   const ico = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
-  const MENU = { estudar: 'Matérias', praticar: 'Praticar', hoje: 'Mercado' };
+  const MENU = { estudar: 'Matérias', venko: 'Venko', praticar: 'Praticar', hoje: 'Mercado' };
   const ABAS = { viagem: 'Custo', cotacoes: 'Cotações', exportar: 'Preço', cambio: 'Câmbio', carga: 'Carga', passos: 'Passo a passo' };
 
   /* ---------- dados ---------- */
