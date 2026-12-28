@@ -75,7 +75,7 @@
   {
    "t": "Os grandes bancos centrais voltaram a subir os juros",
    "q": "Em dezembro subiram Estados Unidos, zona do euro, Japão e Índia. A energia cara espalhou inflação.",
-   "p": "Seu comprador paga mais caro para financiar o estoque. Espera pedido menor e prazo maior.",
+   "p": "Seu comprador paga mais caro para financiar o estoque. Espere pedido menor e prazo maior.",
    "st": "vale",
    "en": [
     "We can split the order into two shipments.",

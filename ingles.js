@@ -7,7 +7,7 @@ window.Cenas = [
     ['ele', 'We usually buy rice from Uruguay. Why should we [switch]?', 'Normalmente compramos arroz do Uruguai. Por que deveríamos trocar?', 'Ele já tem fornecedor. Falar mal do outro fecha a porta; mostrar um segundo caminho abre.', ['ship', 'wait']],
     ['tu', 'You can keep them and use us as a [second] source.', 'Vocês podem continuar com eles e nos usar como segunda fonte.', 'Quem depende de um só fornecedor corre risco de ficar sem carga. É o argumento mais fácil de aceitar.', ['first', 'cheap']],
     ['ele', 'What [volume] could you ship every month?', 'Que volume vocês conseguem embarcar por mês?', 'Volume decide se ele leva a conversa adiante. Só fale o que a fábrica confirmou.', ['colour', 'number']],
-    ['tu', 'Tell me your target and I will [confirm] with the mill today.', 'Me diz a sua meta e eu confirmo com o engenho hoje.', 'Prometer antes de confirmar é o erro mais caro do primeiro contato.', ['forget', 'pay']],
+    ['tu', 'Tell me your target and I will [confirm] with the mill today.', 'Diga a sua meta e eu confirmo com o engenho hoje.', 'Prometer antes de confirmar é o erro mais caro do primeiro contato.', ['forget', 'pay']],
   ], q: ['Ele pergunta o volume por mês e você ainda não falou com o engenho. O que faz?', ['Digo um número alto para não perder o cliente', 'Pergunto a meta dele e confirmo no mesmo dia', 'Digo que depende e encerro'], 1, 'Perguntar a meta mostra interesse e dá a você o número certo para levar ao engenho.'] },
   { id: 'cotacao', t: 'Pedido de cotação', onde: 'Um comprador de Dubai quer preço de arroz parboilizado.', aula: 'log-incoterms', falas: [
     ['ele', 'Please send your best price, [CIF] Jebel Ali.', 'Mande seu melhor preço, CIF Jebel Ali.', 'CIF quer dizer que o frete e o seguro até o porto de Dubai entram no seu preço.', ['FOB', 'cash']],
@@ -46,7 +46,7 @@ window.Cenas = [
     ['ele', 'We have a customer [waiting]. What is the new date?', 'Temos um cliente esperando. Qual é a nova data?', 'Ele não quer a causa. Quer a data, para avisar o cliente dele.', ['writing', 'winning']],
     ['tu', 'The next departure is on the [twelfth], ten days later.', 'A próxima saída é no dia doze, dez dias depois.', 'Data inteira e a diferença em dias. Ele não precisa fazer conta.', ['twentieth', 'twelve']],
     ['ele', 'Who will pay for the [delay]?', 'Quem vai pagar pelo atraso?', 'Depende do contrato. Não aceite a culpa na hora.', ['display', 'relay']],
-    ['tu', 'Let me check the contract and [call] you back in one hour.', 'Deixa eu ver o contrato, e eu ligo de volta em uma hora.', 'Prazo curto e cumprido acalma mais que desculpa.', ['cold', 'count']],
+    ['tu', 'Let me check the contract and [call] you back in one hour.', 'Vou ver o contrato e ligo de volta em uma hora.', 'Prazo curto e cumprido acalma mais que desculpa.', ['cold', 'count']],
     ['ele', 'Fine. Please send the new [schedule] by email.', 'Tudo bem. Mande a nova programação por e-mail.', 'O e-mail vira prova de que você avisou, e quando.', ['school', 'shadow']],
   ], q: ['O navio pulou o porto. Qual é o primeiro passo?', ['Esperar o armador resolver', 'Avisar o comprador já, com a nova data', 'Pedir desculpa e oferecer desconto'], 1, 'Avisar cedo dá tempo para ele se organizar. O desconto só entra se o contrato mandar.'] },
   { id: 'reclamacao', t: 'Reclamação do cliente', onde: 'A carga chegou ao Senegal, e o comprador diz que faltam sacos.', aula: 'log-seguro', falas: [
@@ -57,7 +57,7 @@ window.Cenas = [
     ['ele', 'We want a [refund] for the forty bags.', 'Queremos o dinheiro de volta pelos quarenta sacos.', 'É um pedido justo se a falta for provada.', ['refuse', 'record']],
     ['tu', 'If the count is confirmed, we will [deduct] it from your next invoice.', 'Se a contagem se confirmar, descontamos da sua próxima fatura.', 'Resolve o problema e já marca a próxima compra.', ['detect', 'deliver']],
   ], q: ['O lacre chegou inteiro e faltam sacos. Onde está o erro mais provável?', ['No carregamento, na origem', 'No navio', 'Na alfândega de lá'], 0, 'Com o lacre inteiro ninguém abriu a porta no caminho. A conta errada foi antes de lacrar.'] },
-  { id: 'retorno', t: 'O cliente sumiu', onde: 'Faz duas semanas que mandou a cotação para a Alemanha, sem resposta.', aula: 'bas-ingles', falas: [
+  { id: 'retorno', t: 'O cliente sumiu', onde: 'Faz duas semanas que você mandou a cotação para a Alemanha, sem resposta.', aula: 'bas-ingles', falas: [
     ['tu', 'I am following [up] on the offer I sent on the third.', 'Estou retomando a oferta que mandei no dia três.', 'Diga de qual oferta fala. Ele recebe dezenas.', ['down', 'out']],
     ['ele', 'Sorry, we have been [busy]. The price has expired, right?', 'Desculpa, andamos ocupados. O preço já venceu, certo?', 'Ele ainda tem interesse. Quem não quer nem responde.', ['bossy', 'easy']],
     ['tu', 'Yes, but I can [update] it today. Did your needs change?', 'Sim, mas posso atualizar hoje. A necessidade de vocês mudou?', 'A pergunta descobre o motivo do silêncio sem cobrar.', ['upload', 'unload']],
@@ -72,17 +72,17 @@ if (typeof module !== 'undefined') module.exports = window.Cenas;
 window.TelaIngles = function (K) {
   'use strict';
   const { $, $$, ico, esc, tela, ir, avisar, RAPIDO, opcoes, mistura, volta } = K, C = window.Cenas, TEM = 'speechSynthesis' in window, VEZES = [1, 2, 3, 5];
-  const VOLTAS = [['Entender', 'Ache a palavra que falta.'], ['Junto', 'Fale ao mesmo tempo que a voz.'], ['Continuar', 'A voz para no meio. Termine a frase.'], ['De memória', 'Olhe o português e fale em inglês.'], ['Conversa', 'A voz é o comprador. Você responde.']];
-  let c = null, v = 0, i = 0, vezes = 2, aberta = false, ops = [], rec = null, som = '', pedido = 0;
-  const limpa = s => s.replace(/[[\]]/g, ''), alvo = s => s.match(/\[(.+?)\]/)[1], meio = s => { const p = limpa(s).split(' '), k = Math.ceil(p.length / 2); return [p.slice(0, k).join(' '), p.slice(k)]; };
+  const VOLTAS = [['Entender', 'Ache a palavra que falta.'], ['Junto', 'Fale ao mesmo tempo que a voz.'], ['De memória', 'Olhe o português e fale em inglês.'], ['Conversa', 'A voz é o comprador. Você responde.'], ['Mais rápido', 'Conte a conversa três vezes, cada vez em menos tempo.']], TEMPOS = [60, 45, 30];
+  let c = null, v = 0, i = 0, vezes = 2, aberta = false, ops = [], rec = null, som = '', pedido = 0, relogio = 0;
+  const limpa = s => s.replace(/[[\]]/g, ''), alvo = s => s.match(/\[(.+?)\]/)[1];
   // na volta de memória só entram as suas falas
-  const fila = () => c.falas.map((x, k) => k).filter(k => v !== 3 || c.falas[k][0] === 'tu');
+  const fila = () => v === 4 ? TEMPOS.map((_, k) => k) : c.falas.map((x, k) => k).filter(k => v !== 2 || c.falas[k][0] === 'tu');
   function falar(txt, n = vezes, quem = 'tu') {
     if (!TEM) return; const s = speechSynthesis, en = s.getVoices().filter(z => /^en[-_](US|GB)/i.test(z.lang)); s.cancel();
     for (let k = 0; k < n; k++) { const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = RAPIDO; const z = quem === 'ele' && en[1] ? en[1] : en[0]; if (z) u.voice = z; if (quem === 'ele') u.pitch = .85; s.speak(u); }
   }
-  function para() { pedido++; if (TEM) speechSynthesis.cancel(); if (rec) { try { if (rec.state !== 'inactive') rec.stop(); } catch { /* já parou */ } rec.stream.getTracks().forEach(t => t.stop()); rec = null; } if (som) { URL.revokeObjectURL(som); som = ''; } }
-  const toca = () => { const x = c.falas[fila()[i]]; if (v === 2) falar(meio(x[1])[0], 1, x[0]); else falar(limpa(x[1]), v === 4 ? 1 : vezes, x[0]); };
+  function para() { pedido++; clearInterval(relogio); relogio = 0; if (TEM) speechSynthesis.cancel(); if (rec) { try { if (rec.state !== 'inactive') rec.stop(); } catch { /* já parou */ } rec.stream.getTracks().forEach(t => t.stop()); rec = null; } if (som) { URL.revokeObjectURL(som); som = ''; } }
+  const toca = () => { const x = c.falas[fila()[i]]; falar(limpa(x[1]), v === 3 ? 1 : vezes, x[0]); };
 
   function lista() { return `<h3 class="tit">Conversas de negócio</h3>${C.map(x => `<button class="pr" data-ir="p/ingles/${x.id}"><span><b>${esc(x.t)}</b><small>${esc(x.onde)}</small></span><span></span>${ico('frente')}</button>`).join('')}`; }
   function pinta() {
@@ -90,14 +90,21 @@ window.TelaIngles = function (K) {
     $('#ing').innerHTML = `<div class="partes corre" role="group" aria-label="Voltas">${VOLTAS.map(([n], k) => `<button data-e="ingvolta:${k}" aria-pressed="${k === v}">${n}</button>`).join('')}</div><div class="barra-f" role="img" aria-label="${fim ? 'Volta completa' : `Fala ${i + 1} de ${l.length}`}">${l.map((_, k) => `<i class="${k < i ? 'foi' : k === i ? 'on' : ''}"></i>`).join('')}</div>${corpo}`;
     const a = $('.partes [aria-pressed=true]'), p = a.parentElement; p.scrollLeft = a.offsetLeft - (p.clientWidth - a.offsetWidth) / 2;
   }
+  // contar de novo com menos tempo dá fluência; corrigir entre uma vez e outra cuida do acerto. As pesquisas estão em Como estudar
+  function contar() {
+    const cab = `<p class="meta0">Vez ${i + 1} de 3<span>${VOLTAS[4][1]}</span></p>`;
+    if (relogio) return `<section class="cartao falado tu">${cab}<p class="relogio" role="timer">${TEMPOS[i]}</p><div class="acoes"><button class="pil cheia" data-e="ingparou">Terminei</button></div></section>`;
+    if (aberta) return `<section class="cartao falado tu">${cab}<p>${i < 2 ? 'Compare com a conversa e escolha um erro para corrigir na próxima vez.' : 'Compare com a conversa.'}</p><ul class="roteiro">${c.falas.map(x => `<li><span lang="en">${esc(limpa(x[1]))}</span><small>${esc(x[2])}</small></li>`).join('')}</ul><div class="acoes"><button class="pil cheia" data-e="ingprox">${i < 2 ? `Contar em ${TEMPOS[i + 1]} segundos` : 'Terminar'}</button></div></section>`;
+    return `<section class="cartao falado tu">${cab}<p class="frase">Conte esta conversa em inglês, sem ler: o que cada um pediu e como terminou.</p><div class="acoes"><button class="pil cheia" data-e="ingconta">Começar, ${TEMPOS[i]} segundos</button></div></section>`;
+  }
   function passo(x) {
-    const [quem, en, pt, pq] = x, w = alvo(en), inteiro = esc(limpa(en)), nome = quem === 'ele' ? 'Comprador' : 'Tu', esconde = !aberta;
+    if (v === 4) return contar();
+    const [quem, en, pt, pq] = x, w = alvo(en), inteiro = esc(limpa(en)), nome = quem === 'ele' ? 'Comprador' : 'Você', esconde = !aberta;
     const ouvir = TEM ? `<button class="pil" data-e="ingouvir">${ico('som')}Ouvir</button>` : '', conta = TEM && v < 2 ? `<button class="pil" data-e="ingvezes" aria-label="Quantas vezes a voz repete">${vezes} ${vezes > 1 ? 'vezes' : 'vez'}</button>` : '', prox = `<button class="pil cheia" data-e="ingprox">Próxima</button>`, porque = `<p class="ti"><b>O que ela faz no negócio</b>${esc(pq)}</p>`;
     const cab = `<p class="meta0">${nome}<span>${VOLTAS[v][1]}</span></p>`, frase = h => `<p class="en fala" lang="en">${h}</p>`, sub = `<p class="fraca">${esc(pt)}</p>`;
     if (v === 0) return `<section class="cartao falado ${quem}">${cab}${frase(esc(en).replace(/\[.+?\]/, `<mark>${esconde ? '\u00a0'.repeat(10) : esc(w)}</mark>`))}${sub}${esconde ? `<div class="tres">${ops.map(o => `<button class="opc" lang="en" data-e="ingop:${esc(o)}">${esc(o)}</button>`).join('')}</div>` : porque}<div class="acoes">${esconde ? '' : prox}${ouvir}${conta}</div></section>`;
     if (v === 1) return `<section class="cartao falado ${quem}">${cab}${frase(inteiro)}${sub}<div class="acoes">${prox}${ouvir}${conta}</div></section>`;
-    if (v === 2) { const [a, b] = meio(en); return `<section class="cartao falado ${quem}">${cab}${frase(`${esc(a)} ${esconde ? b.map(p => `<i class="some" style="--n:${p.length}"></i>`).join(' ') : `<mark>${esc(b.join(' '))}</mark>`}`)}${sub}<div class="acoes">${esconde ? '<button class="pil cheia" data-e="ingmostra">Mostrar o resto</button>' : prox}${ouvir}</div></section>`; }
-    if (v === 3) return `<section class="cartao falado tu">${cab}<p class="frase">${esc(pt)}</p>${esconde ? '' : `${frase(inteiro)}${porque}`}<div class="acoes">${esconde ? `<button class="pil cheia" data-e="ingmostra">Mostrar em inglês</button>` : prox}<button class="pil grava" data-e="inggrava">${rec ? 'Parar a gravação' : 'Gravar minha voz'}</button>${esconde ? '' : ouvir}${som ? `<button class="pil" data-e="ingminha">${ico('som')}Ouvir a minha</button>` : ''}</div></section>`;
+    if (v === 2) return `<section class="cartao falado tu">${cab}<p class="frase">${esc(pt)}</p>${esconde ? '' : `${frase(inteiro)}${porque}`}<div class="acoes">${esconde ? `<button class="pil cheia" data-e="ingmostra">Mostrar em inglês</button>` : prox}<button class="pil grava" data-e="inggrava">${rec ? 'Parar a gravação' : 'Gravar minha voz'}</button>${esconde ? '' : ouvir}${som ? `<button class="pil" data-e="ingminha">${ico('som')}Ouvir a minha</button>` : ''}</div></section>`;
     return `<section class="cartao falado ${quem}">${cab}${quem === 'ele' || aberta ? frase(inteiro) + sub : `<p class="frase">${esc(pt)}</p>`}<div class="acoes">${quem === 'ele' || aberta ? prox : '<button class="pil cheia" data-e="ingmostra">Já falei, conferir</button>'}${quem === 'ele' || aberta ? ouvir : ''}</div></section>`;
   }
   function final() {
@@ -112,7 +119,7 @@ window.TelaIngles = function (K) {
   const indice = () => tela(`<div class="pg estreita pan"><header><div class="cz">${volta('praticar', 'Praticar')}<h2>Inglês</h2></div></header>${lista()}</div>`);
   const A = {
     ingouvir: toca, ingvezes() { vezes = VEZES[(VEZES.indexOf(vezes) + 1) % VEZES.length]; pinta(); }, ingvolta(k) { para(); v = +k; i = 0; nova(); pinta(); if (v) toca2(); },
-    ingprox() { para(); i++; nova(); pinta(); if (v && i < fila().length) toca2(); }, ingmostra() { aberta = true; pinta(); if (v !== 3) falar(limpa(c.falas[fila()[i]][1]), 1, c.falas[fila()[i]][0]); },
+    ingprox() { para(); i++; nova(); pinta(); if (v && i < fila().length) toca2(); }, ingmostra() { aberta = true; pinta(); if (v !== 2) falar(limpa(c.falas[fila()[i]][1]), 1, c.falas[fila()[i]][0]); },
     ingop(o, b) { if (o === alvo(c.falas[fila()[i]][1])) { aberta = true; pinta(); toca(); } else { b.classList.add('ruim'); b.disabled = true; } },
     ingq(k, b) { if (+k === c.q[2]) b.classList.add('boa'); opcoes(b, c.q[2], c.q[3]); },
     // o microfone só abre aqui, e a gravação não sai do aparelho nem fica guardada
@@ -121,12 +128,13 @@ window.TelaIngles = function (K) {
       const eu = ++pedido; let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { avisar('O microfone não foi liberado'); return; } if (eu !== pedido || !$('#ing')) { s.getTracks().forEach(t => t.stop()); return; }
       const p = [], r = new MediaRecorder(s); rec = r; r.ondataavailable = e => p.push(e.data); r.onstop = () => { s.getTracks().forEach(t => t.stop()); if (rec !== r) return; rec = null; if (som) URL.revokeObjectURL(som); som = URL.createObjectURL(new Blob(p, { type: r.mimeType })); aberta = true; if ($('#ing')) pinta(); }; if (TEM) speechSynthesis.cancel(); r.start(); pinta();
     },
+    ingconta() { para(); let s = TEMPOS[i]; relogio = 1; pinta(); relogio = setInterval(() => { const e = $('.relogio'); if (!e) { para(); return; } e.textContent = --s; if (s <= 0) A.ingparou(); }, 1000); }, ingparou() { para(); aberta = true; pinta(); },
     ingminha() { if (TEM) speechSynthesis.cancel(); new Audio(som).play().catch(() => avisar('Não deu para tocar a gravação')); },
   };
   // na conversa e na memória a voz não entrega a resposta
-  const toca2 = () => { const x = c.falas[fila()[i]]; if (v === 3 || (v === 4 && x[0] === 'tu')) return; toca(); };
+  const toca2 = () => { const x = c.falas[fila()[i]]; if (v === 2 || v === 4 || (v === 3 && x[0] === 'tu')) return; toca(); };
   function teste(ve) {
-    for (const x of C) { abrir(x.id); for (let r = 0; r < 5; r++) { A.ingvolta(r); const n = fila().length; ve(`${x.id}: volta ${r + 1} tem fala`, n >= 3); if (r === 0) for (const o of [...$$('.tres .opc')]) if (o.textContent === alvo(x.falas[0][1])) { A.ingop(o.textContent, o); break; } if (r === 3) ve(`${x.id}: a resposta começa escondida`, !$('.fala')); for (let k = 0; k < n; k++) A.ingprox(); ve(`${x.id}: volta ${r + 1} termina`, r < 4 ? !!$('[data-e^="ingvolta:"].cheia') : $$('.ops .opc').length === 3); } }
+    for (const x of C) { abrir(x.id); for (let r = 0; r < 5; r++) { A.ingvolta(r); const n = fila().length; ve(`${x.id}: volta ${r + 1} tem fala`, n >= 3); if (r === 0) for (const o of [...$$('.tres .opc')]) if (o.textContent === alvo(x.falas[0][1])) { A.ingop(o.textContent, o); break; } if (r === 4) { ve(`${x.id}: três tempos, cada vez menor`, n === 3 && TEMPOS.every((t, k) => !k || t < TEMPOS[k - 1])); A.ingconta(); ve(`${x.id}: o relógio começa e o texto fica escondido`, !!$('.relogio') && !$('.roteiro')); A.ingparou(); ve(`${x.id}: depois de falar, a conversa aparece para corrigir`, $$('.roteiro li').length === x.falas.length && !relogio); } if (r === 2) ve(`${x.id}: a resposta começa escondida`, !$('.fala')); for (let k = 0; k < n; k++) A.ingprox(); ve(`${x.id}: volta ${r + 1} termina`, r < 4 ? !!$('[data-e^="ingvolta:"].cheia') : $$('.ops .opc').length === 3); } }
     para();
   }
   return { abrir: a => (a ? abrir(a) : void indice()), lista, A, rotas: () => ['p/ingles', ...C.map(x => 'p/ingles/' + x.id)], teste };

@@ -8,7 +8,7 @@ window.Novidades = {
     mes: ['Todo mês', 'Olhe quando o dado novo sai, para saber quem compra e quem parou.'],
     ano: ['Algumas vezes por ano', 'Confira de novo em cada operação. É aqui que a memória engana.'],
     data: ['Com dia marcado', 'Ponha na agenda e confira perto do dia. Essas datas também mudam.'],
-    raro: ['Quase nunca', 'Estude uma vez, bem, e usa sempre. É a base do ofício.'],
+    raro: ['Quase nunca', 'Estude uma vez, bem, e use sempre. É a base do ofício.'],
   },
   // id: { n: nome, r: ritmo, v: o que vale agora, em: conferido em, t: aulas, f: [fonte, endereço] }
   itens: {

@@ -34,6 +34,7 @@ Fonte é sempre `["o que é, dono do site", "https://..."]`, com "(inglês)" no 
 - O site é aberto: nenhum nome de leitor, e-mail ou dado pessoal.
 
 ## Linguagem
+- A ordem segue "você" até o fim da frase: "compare e ache", nunca "compare e acha".
 - Falar com **você** (seu, sua, com você) e mandar na forma de você: toque, confira, escreva. Nunca tu, teu, contigo, nem verbo terminado em s para uma pessoa só. O teste barra.
 - Título firme e completo, que diga o fato. Sem gíria e sem convite ("começa por estes").
 - `q` conta o fato e só aparece ao tocar em Entender; `p` aparece no cartão, então precisa se entender sozinho, em até duas frases.
