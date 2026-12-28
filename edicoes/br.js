@@ -15,7 +15,7 @@
   {
    "t": "O dólar sobe para perto de R$ 5,67 depois do ataque a Cuba",
    "q": "Os Estados Unidos atacaram alvos militares em Havana. Com medo, o investidor compra dólar, que parece mais seguro.",
-   "p": "Preço em dólar passa a valer mais reais, mas pode voltar em dias. Cotação que tu mandas hoje precisa de validade curta.",
+   "p": "Preço em dólar passa a valer mais reais, mas pode voltar em dias. Cotação que você manda hoje precisa de validade curta.",
    "st": "vale",
    "en": [
     "This price is valid for 24 hours because the dollar is moving.",
@@ -63,7 +63,7 @@
   {
    "t": "A comida puxou a inflação de novembro",
    "q": "O IPCA foi de 0,36% no mês e 4,82% em 12 meses, acima do teto da meta, que é 4,5%. Os alimentos tiveram a maior alta em mais de quatro anos.",
-   "p": "Com preço alto aqui dentro, o produtor compara vender no Brasil e exportar. Tua oferta precisa vencer o mercado interno.",
+   "p": "Com preço alto aqui dentro, o produtor compara vender no Brasil e exportar. Sua oferta precisa vencer o mercado interno.",
    "st": "vale",
    "en": [
     "Domestic demand is strong, so supply is tight this month.",
@@ -115,7 +115,7 @@
   {
    "t": "O Congresso aprova o Orçamento de 2027",
    "q": "Em 17/12, deputados e senadores autorizaram R$ 7,5 trilhões em despesas. A conta prevê sobra de R$ 108,5 bilhões antes dos juros da dívida. Falta o presidente assinar.",
-   "p": "Se o investidor acreditar na conta, o dólar tende a acalmar. Se duvidar, sobe. Acompanha a assinatura antes de fechar preço longo.",
+   "p": "Se o investidor acreditar na conta, o dólar tende a acalmar. Se duvidar, sobe. Acompanhe a assinatura antes de fechar preço longo.",
    "st": "previsto",
    "en": [
     "We are watching the new budget, because it can move the exchange rate.",
@@ -143,7 +143,7 @@
   {
    "t": "O El Niño atrasa o plantio da safra",
    "q": "A soja estava em 95,4% da área em 18/12, abaixo da média de 96,7%. A Bahia replantou parte por causa da seca, e o Rio Grande do Sul espera chuva forte.",
-   "p": "O atraso empurra a colheita e o navio. Confirma com o produtor a data real antes de prometer o embarque.",
+   "p": "O atraso empurra a colheita e o navio. Confirme com o produtor a data real antes de prometer o embarque.",
    "st": "vale",
    "en": [
     "Planting is late this year, so let me confirm the shipment window.",
@@ -362,7 +362,7 @@
   "l": "No comércio exterior é igual: prazo tem preço. Quem dá 60 dias ao comprador está emprestando dinheiro, e o juro disso entra no preço.",
   "en": [
    "If you need sixty days, we have to add the financing cost.",
-   "Se precisas de sessenta dias, temos que somar o custo do financiamento."
+   "Se precisa de sessenta dias, temos que somar o custo do financiamento."
   ],
   "f": [
    [
@@ -515,6 +515,18 @@
    ]
   },
   {
+   "d": "2026-10-06",
+   "a": "comercio",
+   "t": "O saldo da balança soma US$ 62,4 bilhões até setembro",
+   "p": "É 34,8% mais que no mesmo período de 2025. Só em setembro foram US$ 7,7 bilhões.",
+   "f": [
+    [
+     "Balança comercial de setembro, Canal Rural",
+     "https://www.canalrural.com.br/economia/superavit-da-balanca-comercial-soma-us-7741-bilhoes-em-setembro/"
+    ]
+   ]
+  },
+  {
    "d": "2026-09-17",
    "a": "juros",
    "t": "A Selic cai para 13,75%, no quinto corte do ano",
@@ -551,6 +563,30 @@
    ]
   },
   {
+   "d": "2026-08-05",
+   "a": "juros",
+   "t": "O Banco Central corta a Selic para 14%",
+   "p": "Foi o quarto corte seguido. O quinto e último viria em setembro.",
+   "f": [
+    [
+     "Decisão do Copom em agosto, CNN Brasil",
+     "https://www.cnnbrasil.com.br/economia/macroeconomia/bc-copom-agosto-2026/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-08",
+   "a": "comercio",
+   "t": "O Brasil vende US$ 33,2 bilhões ao mundo em agosto",
+   "p": "O saldo do mês foi de US$ 7,4 bilhões, 23,8% maior que um ano antes.",
+   "f": [
+    [
+     "Balança comercial de agosto, Jornal do Comércio",
+     "https://www.jornaldocomercio.com/economia/2026/09/1262422-balanca-comercial-tem-superavit-de-uss-7394-bilhoes-em-agosto.html"
+    ]
+   ]
+  },
+  {
    "d": "2026-07-22",
    "a": "comercio",
    "t": "Começa a tarifa de 25% dos Estados Unidos sobre o Brasil",
@@ -563,6 +599,54 @@
     [
      "A tarifa e a resposta do Brasil, OPEB",
      "https://opeb.org/2026/09/11/tarifas-coercao-e-competicao-estrategica-uso-da-secao-301-contra-o-brasil/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-07-03",
+   "a": "comercio",
+   "t": "O governo passa a esperar saldo de US$ 90 bilhões na balança",
+   "p": "A previsão anterior era de US$ 72,1 bilhões. Em outubro, ela foi reduzida para US$ 84,4 bilhões.",
+   "f": [
+    [
+     "Projeção do saldo comercial, Agência Brasil",
+     "https://agenciabrasil.ebc.com.br/economia/noticia/2026-07/projecao-de-superavit-comercial-e-elevada-para-us-90-bilhoes"
+    ]
+   ]
+  },
+  {
+   "d": "2026-06-17",
+   "a": "juros",
+   "t": "O Banco Central corta a Selic para 14,25%",
+   "p": "Foi o terceiro corte seguido, de um quarto de ponto.",
+   "f": [
+    [
+     "Decisão do Copom em junho, Safra",
+     "https://oespecialista.safra.com.br/copom-junho-2026/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-06-11",
+   "a": "comida",
+   "t": "A Conab prevê safra recorde de grãos, de 358,6 milhões de toneladas",
+   "p": "Mais grão para vender significa mais navio, mais fila no porto e mais frete a disputar.",
+   "f": [
+    [
+     "Previsão da safra 2025/26, Agência Gov",
+     "https://agenciagov.ebc.com.br/noticias/202606/producao-de-graos-deve-atingir-358-6-milhoes-de-toneladas-na-safra-2025-26"
+    ]
+   ]
+  },
+  {
+   "d": "2026-05-29",
+   "a": "crescimento",
+   "t": "A economia cresce 1,1% no primeiro trimestre",
+   "p": "O campo cresceu mais que a indústria e os serviços. Foi o melhor momento do ano.",
+   "f": [
+    [
+     "PIB do primeiro trimestre, Agência Brasil",
+     "https://agenciabrasil.ebc.com.br/economia/noticia/2026-05/economia-brasileira-cresce-11-no-1o-trimestre"
     ]
    ]
   },
@@ -591,6 +675,30 @@
    ]
   },
   {
+   "d": "2026-04-29",
+   "a": "juros",
+   "t": "O Banco Central corta a Selic para 14,50%",
+   "p": "Foi o segundo corte seguido. O crédito em reais começou a aliviar, devagar.",
+   "f": [
+    [
+     "Decisão do Copom em abril, Bloomberg Línea",
+     "https://www.bloomberglinea.com.br/brasil/copom-reduz-selic-para-1450-e-sinaliza-cautela-e-serenidade-diante-de-incerteza/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-04-13",
+   "a": "dolar",
+   "t": "O dólar fecha abaixo de R$ 5 pela primeira vez em mais de dois anos",
+   "p": "Fechou a R$ 4,997. Quem exporta passou a receber menos reais por dólar vendido.",
+   "f": [
+    [
+     "Dólar abaixo de R$ 5, SBT News",
+     "https://sbtnews.sbt.com.br/noticia/economia/dolar-fecha-abaixo-de-r-5-pela-primeira-vez-em-mais-de-2-anos"
+    ]
+   ]
+  },
+  {
    "d": "2026-03-18",
    "a": "juros",
    "t": "O Banco Central corta a Selic pela primeira vez em quase dois anos",
@@ -599,6 +707,54 @@
     [
      "O primeiro corte, Agência Brasil (inglês)",
      "https://agenciabrasil.ebc.com.br/en/economia/noticia/2026-03/brazils-central-bank-cuts-benchmark-interest-rate-1475-year"
+    ]
+   ]
+  },
+  {
+   "d": "2026-03-12",
+   "a": "politica",
+   "t": "O governo zera impostos do diesel para segurar o preço",
+   "p": "O petróleo disparou com a guerra. O diesel move o caminhão que leva a carga até o porto.",
+   "f": [
+    [
+     "Decreto do diesel, Agência Gov",
+     "https://agenciagov.ebc.com.br/noticias/202603/lula-assina-decreto-que-zera-pis-cofins-do-diesel-para-proteger-populacao-da-alta-internacional-do-petroleo"
+    ]
+   ]
+  },
+  {
+   "d": "2026-02-20",
+   "a": "comercio",
+   "t": "A Justiça dos Estados Unidos derruba a sobretaxa sobre o Brasil",
+   "p": "A Suprema Corte decidiu por 6 a 3 que a lei usada não permitia criar tarifa. O exportador ganhou alívio até julho.",
+   "f": [
+    [
+     "O que muda para o Brasil, InfoMoney",
+     "https://www.infomoney.com.br/economia/suprema-corte-derruba-tarifaco-trump-perguntas-respostas/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-02",
+   "a": "precos",
+   "t": "A inflação de fevereiro fica em 0,70%, puxada pela escola",
+   "p": "Em 12 meses, estava em 3,81%, dentro da meta. A guerra ainda não tinha chegado aos preços.",
+   "f": [
+    [
+     "Inflação de fevereiro, Agência Gov",
+     "https://agenciagov.ebc.com.br/noticias/202603/inflacao-chega-070-fevereiro-menor-resultado-mes-desde-2020"
+    ]
+   ]
+  },
+  {
+   "d": "2026-01-17",
+   "a": "comercio",
+   "t": "Mercosul e União Europeia assinam o acordo de comércio",
+   "p": "A assinatura foi em Assunção, no Paraguai. Abriu caminho para o acordo começar a valer em maio.",
+   "f": [
+    [
+     "Acordo Mercosul e União Europeia, Itatiaia",
+     "https://www.itatiaia.com.br/economia/acordo-mercosul-e-uniao-europeia-e-assinado/"
     ]
    ]
   },

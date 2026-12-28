@@ -19,7 +19,7 @@
   {
    "t": "Navios-tanque seguem em risco perto de Ormuz",
    "q": "O exército do Irã diz que quatro navios-tanque pegaram fogo no sábado depois de bater em minas. No domingo, um projétil atingiu outro perto de Omã.",
-   "p": "Seguro e frete para o Golfo ficam caros. Antes de cotar CIF para Dubai ou Dammam, pede o prêmio de guerra ao armador.",
+   "p": "Seguro e frete para o Golfo ficam caros. Antes de cotar CIF para Dubai ou Dammam, peça o prêmio de guerra ao armador.",
    "st": "vale",
    "en": [
     "Does this freight include the war risk surcharge?",
@@ -51,7 +51,7 @@
    "st": "vale",
    "en": [
     "How would a new tariff affect your purchases from Brazil?",
-    "Como uma tarifa nova afetaria as tuas compras do Brasil?"
+    "Como uma tarifa nova afetaria as suas compras do Brasil?"
    ],
    "f": [
     [
@@ -75,7 +75,7 @@
   {
    "t": "Os grandes bancos centrais voltaram a subir os juros",
    "q": "Em dezembro subiram Estados Unidos, zona do euro, Japão e Índia. A energia cara espalhou inflação.",
-   "p": "Teu comprador paga mais caro para financiar o estoque. Espera pedido menor e prazo maior.",
+   "p": "Seu comprador paga mais caro para financiar o estoque. Espera pedido menor e prazo maior.",
    "st": "vale",
    "en": [
     "We can split the order into two shipments.",
@@ -107,7 +107,7 @@
   {
    "t": "O açúcar caiu 9,7% no índice da ONU",
    "q": "O real fraco é o principal motivo: o Brasil é o maior vendedor e aceita menos dólares. No mesmo mês, o arroz subiu 4,8%, com compra forte da Ásia.",
-   "p": "Comprador de açúcar vai pedir desconto e citar esse número. No arroz, quem tem o argumento és tu.",
+   "p": "Comprador de açúcar vai pedir desconto e citar esse número. No arroz, quem tem o argumento é você.",
    "st": "vale",
    "en": [
     "Sugar is down, but rice prices went up in November.",
@@ -392,7 +392,7 @@
  "conceito": {
   "t": "Ponto de estrangulamento",
   "x": "É uma passagem estreita por onde muita carga precisa cruzar. Em Ormuz passavam cerca de 20 milhões de barris de petróleo por dia; com a guerra, o fluxo caiu para menos de 3 milhões entre março e maio.",
-  "l": "Fechou a passagem, sobem o frete, o seguro e o prazo, até para quem não vende petróleo. Os outros pontos que tu precisas conhecer são Suez, Panamá, Malaca e Bab el-Mandeb.",
+  "l": "Fechou a passagem, sobem o frete, o seguro e o prazo, até para quem não vende petróleo. Os outros pontos que você precisa conhecer são Suez, Panamá, Malaca e Bab el-Mandeb.",
   "en": [
    "Which route will the vessel take, Suez or the Cape?",
    "Que rota o navio vai fazer, Suez ou o Cabo?"
@@ -524,6 +524,18 @@
    ]
   },
   {
+   "d": "2026-11-22",
+   "a": "clima",
+   "t": "A conferência do clima termina sem o acordo principal",
+   "p": "Reuniu os países em Antália, na Turquia. O impasse foi sobre petróleo, gás e quem paga a conta.",
+   "f": [
+    [
+     "Resultado da COP31, ONU (inglês)",
+     "https://unfccc.int/node/665908"
+    ]
+   ]
+  },
+  {
    "d": "2026-11-03",
    "a": "politica",
    "t": "Os democratas ganham a Câmara e o Senado dos Estados Unidos",
@@ -584,6 +596,18 @@
    ]
   },
   {
+   "d": "2026-08-26",
+   "a": "comida",
+   "t": "A China suspende licenças de sete exportadores de arroz da Índia",
+   "p": "A alegação foi arroz geneticamente modificado. Uma licença suspensa muda de repente quem vende.",
+   "f": [
+    [
+     "Arroz indiano e a China, S&P Global (inglês)",
+     "https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/082626-interview-china-import-suspension-drives-india-rice-export-concerns-treacg"
+    ]
+   ]
+  },
+  {
    "d": "2026-08",
    "a": "petroleo",
    "t": "O gás exportado pelo Catar cai 96%",
@@ -620,6 +644,18 @@
    ]
   },
   {
+   "d": "2026-06-18",
+   "a": "guerra",
+   "t": "Estados Unidos e Irã assinam um acordo para encerrar a guerra",
+   "p": "O petróleo caiu e as bolsas subiram. A paz durou pouco: o bloqueio voltou em julho.",
+   "f": [
+    [
+     "Assinatura do acordo, Al Jazeera (inglês)",
+     "https://www.aljazeera.com/economy/2026/6/18/oil-prices-fall-stocks-rally-as-us-iran-sign-framework-to-end-war"
+    ]
+   ]
+  },
+  {
    "d": "2026-06-11",
    "a": "juros",
    "t": "A Europa sobe os juros por causa da guerra",
@@ -628,6 +664,18 @@
     [
      "A alta de junho, Euronews (inglês)",
      "https://www.euronews.com/2026/07/01/us-federal-reserve-expected-to-decide-on-rate-hike-in-four-weeks-warsh-says"
+    ]
+   ]
+  },
+  {
+   "d": "2026-06-11",
+   "a": "crescimento",
+   "t": "O Banco Mundial prevê o menor crescimento desde a pandemia",
+   "p": "A previsão para 2026 caiu para 2,5%. País que cresce menos compra menos.",
+   "f": [
+    [
+     "Perspectivas de junho, Banco Mundial (inglês)",
+     "https://www.worldbank.org/en/news/press-release/2026/06/11/global-economic-prospects-june-2026-press-release"
     ]
    ]
   },
@@ -644,6 +692,18 @@
    ]
   },
   {
+   "d": "2026-04-08",
+   "a": "guerra",
+   "t": "Estados Unidos e Irã aceitam uma trégua de duas semanas",
+   "p": "Em troca, o Irã reabriria o Estreito de Ormuz. A passagem continuou difícil.",
+   "f": [
+    [
+     "Termos da trégua, Al Jazeera (inglês)",
+     "https://aljazeera.com/news/2026/4/8/us-iran-ceasefire-deal-what-are-the-terms-and-whats-next"
+    ]
+   ]
+  },
+  {
    "d": "2026-04-07",
    "a": "petroleo",
    "t": "O barril de petróleo chega a US$ 138, o pico do ano",
@@ -656,6 +716,30 @@
     [
      "Preço do petróleo Brent por mês, governo dos EUA (inglês)",
      "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RBRTE&f=M"
+    ]
+   ]
+  },
+  {
+   "d": "2026-03-18",
+   "a": "juros",
+   "t": "Os Estados Unidos mantêm o juro entre 3,5% e 3,75%",
+   "p": "O banco central disse que o efeito da guerra na economia era incerto.",
+   "f": [
+    [
+     "Comunicado de março, banco central dos EUA (inglês)",
+     "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260318a.htm"
+    ]
+   ]
+  },
+  {
+   "d": "2026-03-11",
+   "a": "petroleo",
+   "t": "Países ricos liberam 400 milhões de barris de reserva",
+   "p": "Foi a maior liberação da história. Mesmo assim, o petróleo continuou caro.",
+   "f": [
+    [
+     "Reservas de emergência, Agência Internacional de Energia (inglês)",
+     "https://www.iea.org/news/update-on-iea-collective-action-decision-of-11-march-2026"
     ]
    ]
   },
@@ -684,6 +768,18 @@
     [
      "A decisão vista do Brasil, novaCana",
      "https://www.novacana.com/noticias/brasil-adota-cautela-decisao-suprema-corte-eua-tarifaco-230226"
+    ]
+   ]
+  },
+  {
+   "d": "2026-01-27",
+   "a": "comercio",
+   "t": "União Europeia e Índia fecham acordo de livre comércio",
+   "p": "A negociação começou em 2007. O exportador indiano ganha espaço na Europa, onde o Brasil também vende.",
+   "f": [
+    [
+     "Acordo entre Índia e Europa, NPR (inglês)",
+     "https://www.npr.org/2026/01/27/nx-s1-5689875/india-eu-trade-agreement"
     ]
    ]
   },

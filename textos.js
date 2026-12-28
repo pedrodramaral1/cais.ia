@@ -1,7 +1,7 @@
 // Tudo que é explicação. De onde vem: resumos das disciplinas da UFPel; o que mudou depois traz a data.
 window.Textos = {
   parcelas: {
-    mercadoria: { e: 'O que tu pagas ao vendedor.', como: 'Preço unitário × quantidade × câmbio.', baixa: 'Peça cotação a três fornecedores no mesmo Incoterm. Quem tem outra opção pronta negocia melhor.', de: 'Importação; Negociação Internacional' },
+    mercadoria: { e: 'O que você paga ao vendedor.', como: 'Preço unitário × quantidade × câmbio.', baixa: 'Peça cotação a três fornecedores no mesmo Incoterm. Quem tem outra opção pronta negocia melhor.', de: 'Importação; Negociação Internacional' },
     origem: { e: 'Levar a carga da fábrica até o porto do país dele.', como: 'Caminhão, porto e despacho no país do vendedor. Só aparece em EXW.', baixa: 'Peça o preço em FCA: o vendedor faz isso por menos do que uma empresa de fora.', de: 'Logística Internacional' },
     frete: { e: 'A viagem de um país ao outro.', como: 'Entra no valor aduaneiro, então aumenta todos os impostos juntos.', baixa: 'Compare com o índice da semana (Freightos ou Drewry) e encha melhor o contêiner.', de: 'Logística Internacional' },
     seguro: { e: 'Paga o prejuízo se a carga estragar ou sumir no caminho.', como: 'Percentual sobre 110% do valor com frete.', baixa: 'Cláusula A cobre todos os riscos e a C é a mais restrita. CIF só obriga o vendedor à C.', de: 'Logística Internacional' },
@@ -15,8 +15,8 @@ window.Textos = {
     icms: { e: 'Imposto do estado. Costuma ser o maior de todos.', como: 'Calculado por dentro: soma tudo e divide por (1 − alíquota). O imposto faz parte da própria base.', baixa: 'Qualquer custo cortado antes da alfândega derruba este também.', de: 'Importação' },
     porto: { e: 'Descarregar, guardar a carga e pagar quem cuida da papelada.', como: 'Capatazia, armazenagem, despachante e liberação.', baixa: 'O porto seco costuma armazenar mais barato que o porto.', de: 'Logística Internacional' },
     demurrage: { e: 'Multa por devolver o contêiner depois do prazo. O nome no ramo é demurrage.', como: 'Dias além do prazo livre × multa diária em dólar × contêineres.', baixa: 'Negocie mais dias livres antes do embarque. É um dos ganhos mais baratos que existem.', de: 'Logística Internacional' },
-    entrega: { e: 'O último trecho, até o teu endereço.', como: 'Do porto até o endereço final.', baixa: 'Na serra e no interior, compare com desembaraçar num porto seco mais perto.', de: 'Logística Internacional' },
-    dinheiro: { e: 'Pagas hoje e só recebes quando vender. Esse tempo tem custo.', como: 'Valor aduaneiro × juros do mês pelos dias entre pagar e vender.', baixa: 'Cada dia de prazo do fornecedor é um dia a menos de dinheiro próprio parado.', de: 'Contabilidade Gerencial; Análise de Investimentos' },
+    entrega: { e: 'O último trecho, até o seu endereço.', como: 'Do porto até o endereço final.', baixa: 'Na serra e no interior, compare com desembaraçar num porto seco mais perto.', de: 'Logística Internacional' },
+    dinheiro: { e: 'Paga hoje e só recebe quando vender. Esse tempo tem custo.', como: 'Valor aduaneiro × juros do mês pelos dias entre pagar e vender.', baixa: 'Cada dia de prazo do fornecedor é um dia a menos de dinheiro próprio parado.', de: 'Contabilidade Gerencial; Análise de Investimentos' },
   },
   instrumentos: {
     sem: ['Sem proteção', 'Paga ou recebe o dólar do dia.'],

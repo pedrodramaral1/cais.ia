@@ -3,12 +3,12 @@
 window.Novidades = {
   // com que frequência olhar, e quando isso importa no trabalho
   ritmos: {
-    dia: ['Todo dia', 'Olha antes de dar preço. Nunca de memória.'],
-    semana: ['Toda semana', 'Olha antes de fechar frete ou prazo.'],
-    mes: ['Todo mês', 'Olha quando o dado novo sai, para saber quem compra e quem parou.'],
-    ano: ['Algumas vezes por ano', 'Confere de novo em cada operação. É aqui que a memória engana.'],
-    data: ['Com dia marcado', 'Põe na agenda e confere perto do dia. Essas datas também mudam.'],
-    raro: ['Quase nunca', 'Estuda uma vez, bem, e usa sempre. É a base do ofício.'],
+    dia: ['Todo dia', 'Olhe antes de dar preço. Nunca de memória.'],
+    semana: ['Toda semana', 'Olhe antes de fechar frete ou prazo.'],
+    mes: ['Todo mês', 'Olhe quando o dado novo sai, para saber quem compra e quem parou.'],
+    ano: ['Algumas vezes por ano', 'Confira de novo em cada operação. É aqui que a memória engana.'],
+    data: ['Com dia marcado', 'Ponha na agenda e confira perto do dia. Essas datas também mudam.'],
+    raro: ['Quase nunca', 'Estude uma vez, bem, e usa sempre. É a base do ofício.'],
   },
   // id: { n: nome, r: ritmo, v: o que vale agora, em: conferido em, t: aulas, f: [fonte, endereço] }
   itens: {
@@ -22,7 +22,7 @@ window.Novidades = {
     brasil: { n: 'O que o Brasil exporta', r: 'mes', v: 'US$ 357 bilhões de janeiro a novembro de 2026. O ano de 2025 inteiro deu US$ 348 bilhões.', em: '2026-12-26', t: ['bas-numeros'], f: ['Comex Stat', 'https://comexstat.mdic.gov.br/pt/geral'] },
     arroz: { n: 'Quem compra o arroz do Brasil', r: 'mes', v: 'De janeiro a novembro de 2026: Venezuela, Senegal, Costa Rica, México e Peru, nessa ordem.', em: '2026-12-26', t: ['bas-numeros', 'bas-mundo'], f: ['Comex Stat', 'https://comexstat.mdic.gov.br/pt/geral'] },
     selic: { n: 'Selic', r: 'ano', v: '13,75% ao ano, mantida em 09/12/2026. A próxima decisão sai em 27/01/2027.', em: '2026-12-26', t: ['fin-selic'], f: ['Banco Central', 'https://www.bcb.gov.br/controleinflacao/historicotaxasjuros'] },
-    tarifas: { n: 'Imposto de Importação por produto', r: 'ano', v: 'A planilha oficial em vigor é a de 10/12/2026. A aba Mercado mostra a do teu produto.', em: '2026-12-26', t: ['reg-orgaos'], f: ['Tarifas vigentes, MDIC', 'https://www.gov.br/mdic/pt-br/assuntos/camex/se-camex/strat/tarifas/vigentes'] },
+    tarifas: { n: 'Imposto de Importação por produto', r: 'ano', v: 'A planilha oficial em vigor é a de 10/12/2026. A aba Mercado mostra a do seu produto.', em: '2026-12-26', t: ['reg-orgaos'], f: ['Tarifas vigentes, MDIC', 'https://www.gov.br/mdic/pt-br/assuntos/camex/se-camex/strat/tarifas/vigentes'] },
     eua: { n: 'Tarifa dos Estados Unidos sobre o Brasil', r: 'ano', v: 'Duas tarifas somadas desde julho de 2026: 25% e 12,5%. Café, carne, suco de laranja e petróleo estão fora. Está em estudo uma regra nova para açúcar e aviões.', em: '2026-12-26', t: ['rel-tarifaco'], f: ['Governo dos EUA (inglês)', 'https://ustr.gov/about/policy-offices/press-office/press-releases/2026/july/ustr-section-301-action-brazils-unreasonable-acts-policies-and-practices'] },
     empresas: { n: 'Quantas empresas exportam', r: 'ano', v: '29.818 em 2025. O número de 2026 costuma sair no começo do ano seguinte.', em: '2026-12-25', t: ['bas-numeros'], f: ['Agência Gov', 'https://agenciagov.ebc.com.br/noticias/202603/brasil-chega-a-29-818-empresas-exportadoras-maior-numero-da-serie-historica'] },
     riogrande: { n: 'Contêineres em Rio Grande', r: 'ano', v: 'Último número achado: mais de 930 mil contêineres de 20 pés até novembro de 2025, pelo governo do RS.', em: '2026-12-25', t: ['bas-portos'], f: ['Portos RS', 'https://www.portosrs.com.br/'] },
@@ -40,7 +40,7 @@ window.Novidades = {
     contaicms: { n: 'A lógica dos impostos', r: 'raro', v: 'Imposto de Importação sobre o valor aduaneiro, ICMS por dentro. A alíquota muda, a ordem da conta quase não.', em: '2026-12-26', t: ['imp-va', 'imp-tributos'], f: ['Regulamento Aduaneiro', 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2009/decreto/d6759.htm'], base: 1 },
     papeis: { n: 'Os documentos', r: 'raro', v: 'Fatura, packing list, conhecimento de embarque e certificado de origem. Mudam de papel para sistema, não de função.', em: '2026-12-26', t: ['log-documentos'], f: ['Siscomex', 'https://www.gov.br/siscomex/pt-br/servicos/aprendendo-a-exportar/'], base: 1 },
     gafta: { n: 'Contrato de arroz da Gafta', r: 'raro', v: 'O 120 está na edição de 2026. As cláusulas mudam pouco, mas o contrato diz qual edição vale.', em: '2026-12-25', t: ['tra-contrato'], f: ['Gafta 120 (inglês)', 'https://www.gafta.com/media/czhofe4w/120_2026.pdf'] },
-    tipoarroz: { n: 'Regra do arroz Tipo 1', r: 'raro', v: 'Até 7,5% de quebrados no branco, pela Instrução Normativa 6/2009. Não achei regra nova em 2026. Antes de um contrato, olha a tabela em vigor.', em: '2026-12-26', t: ['tra-arroz'], f: ['IN 6/2009', 'https://www.normasbrasil.com.br/norma/instrucao-normativa-6-2009_77505.html'] },
+    tipoarroz: { n: 'Regra do arroz Tipo 1', r: 'raro', v: 'Até 7,5% de quebrados no branco, pela Instrução Normativa 6/2009. Não achei regra nova em 2026. Antes de um contrato, olhe a tabela em vigor.', em: '2026-12-26', t: ['tra-arroz'], f: ['IN 6/2009', 'https://www.normasbrasil.com.br/norma/instrucao-normativa-6-2009_77505.html'] },
     fito: { n: 'Certificado fitossanitário', r: 'raro', v: 'Eletrônico no Brasil desde 13/01/2025. Poucos países ainda pedem em papel: confere o destino.', em: '2026-12-25', t: ['tra-inspecao'], f: ['Governo federal', 'https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/tratamento-administrativo/certificado-fitossanitario-eletronico'] },
     bigbag: { n: 'Capacidade do big bag', r: 'raro', v: 'Conferida em fabricantes. O limite de cada saco está na etiqueta dele.', em: '2026-12-25', t: ['bas-carga'] },
     tempos: { n: 'Dias de navio até cada região', r: 'raro', v: 'Estimativa de conhecimento geral. O prazo real quem dá é o armador, para aquele navio.', em: '2026-12-25', t: ['bas-mundo'] },
@@ -64,15 +64,15 @@ window.Novidades = {
     { d: '2026-12-26', num: { usd: 5.6779, eur: 6.0765, selic: 13.75 },
       mudou: [
         ['cbs', 'Entrava em 01/01/2027.', 'Entra em 01/03/2027. O acordo foi homologado no Supremo em 21/12/2026.', 'Janeiro e fevereiro usam a conta antiga, com PIS e Cofins. O simulador, a aula e os exercícios já estão com a data nova.'],
-        ['pelotas', 'Arroz em primeiro, com mais da metade do valor. Era o ano de 2025.', 'Gado vivo em primeiro. Ele dobrou, e o arroz caiu 42% contra os mesmos meses de 2025.', 'Não repitas numa entrevista que Pelotas vive só de arroz. O gado foi quase todo para Marrocos e Turquia.'],
+        ['pelotas', 'Arroz em primeiro, com mais da metade do valor. Era o ano de 2025.', 'Gado vivo em primeiro. Ele dobrou, e o arroz caiu 42% contra os mesmos meses de 2025.', 'Não repita numa entrevista que Pelotas vive só de arroz. O gado foi quase todo para Marrocos e Turquia.'],
         ['arroz', 'Senegal em primeiro. Era o ano de 2025.', 'Venezuela em primeiro, Senegal em segundo, Costa Rica em terceiro.', 'O Senegal paga perto de US$ 0,26 por quilo e o Peru US$ 0,54. Um leva grão quebrado, o outro polido.'],
-        ['zero', 'O simulador cobrava PIS e Cofins de todo produto.', 'Cada produto tem a taxa dele, lida na lei. Arroz é zero.', 'Quase tudo o que uma trading de alimentos toca está nessa lista. Confere antes de dizer um custo.'],
-        ['duimp', 'A DI estava sendo desligada aos poucos.', 'Acabou para operação nova em 10/12/2026.', 'Aprende direto a DUIMP. A DI só importa para entender processo antigo.'],
+        ['zero', 'O simulador cobrava PIS e Cofins de todo produto.', 'Cada produto tem a taxa dele, lida na lei. Arroz é zero.', 'Quase tudo o que uma trading de alimentos toca está nessa lista. Confira antes de dizer um custo.'],
+        ['duimp', 'A DI estava sendo desligada aos poucos.', 'Acabou para operação nova em 10/12/2026.', 'Aprenda direto a DUIMP. A DI só importa para entender processo antigo.'],
         ['eua', 'Retrato até julho de 2026, sem número.', '25% mais 12,5%, com listas de produtos isentos.', 'Se um cliente vende aos Estados Unidos, a primeira pergunta é se o código dele está na lista de isentos.'],
         ['suez', 'Os navios davam a volta na África.', 'As grandes linhas estão voltando a Suez.', 'Viagem mais curta entre Ásia e Europa libera navio. Tende a aliviar o frete, se durar.'],
-        ['ormuz', 'Só “tensão em Ormuz”.', 'Ataques a navios quase toda semana de dezembro, e petróleo mais caro.', 'Combustível de navio sobe e vira sobretaxa no frete. Pergunta ao agente se ela já está na cotação.'],
+        ['ormuz', 'Só “tensão em Ormuz”.', 'Ataques a navios quase toda semana de dezembro, e petróleo mais caro.', 'Combustível de navio sobe e vira sobretaxa no frete. Pergunte ao agente se ela já está na cotação.'],
         ['panama', 'Falava da seca, sem medida.', 'Limite de 49 pés a partir de 27/12/2026.', 'Navio leva menos carga por viagem. Pode pesar em rota para a costa oeste, como o Peru.'],
-        ['efta', 'Não estava no Cais.', 'Vale com a Islândia desde 01/10/2026 e com a Noruega desde 01/11/2026. Faltam Suíça e Liechtenstein.', 'Dois países novos com tarifa menor, e só com prova de origem. Antes de citar a Suíça, confere se já aprovou.'],
+        ['efta', 'Não estava no Cais.', 'Vale com a Islândia desde 01/10/2026 e com a Noruega desde 01/11/2026. Faltam Suíça e Liechtenstein.', 'Dois países novos com tarifa menor, e só com prova de origem. Antes de citar a Suíça, confira se já aprovou.'],
       ],
       igual: ['dolar', 'frete', 'brasil', 'selic', 'tarifas', 'siscomex', 'icmsbase', 'eudr', 'cbam', 'ue', 'tipoarroz'],
       falta: [

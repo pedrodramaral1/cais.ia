@@ -12,7 +12,7 @@ window.TelaVenko = function (K) {
   let id = 'trabalho', aba = 'cultura', nivel = 'facil', ordem = '', listaY = 0, prodPais = '', conta = null, relogioT = 0;
 
   /* ---------- a lista, com o relógio de cada país ---------- */
-  // quem está aberto vem primeiro, do horário mais perto do teu ao mais longe; depois os fechados, por quem abre antes
+  // quem está aberto vem primeiro, do horário mais perto do seu ao mais longe; depois os fechados, por quem abre antes
   const fila = () => { const l = Object.keys(V.paises).map(k => [k, V.relogio(V.paises[k])]); return [l.filter(x => x[1].aberto).sort((a, b) => Math.abs(a[1].dif) - Math.abs(b[1].dif)), l.filter(x => !x[1].aberto).sort((a, b) => a[1].falta - b[1].falta)]; };
   const quando = r => (r.aberto ? 'aberto' : r.falta < 60 ? `abre em ${r.falta}\u00a0min` : r.falta < 1440 ? `abre em ${Math.round(r.falta / 60)}\u00a0h` : `abre ${r.abre}`);
   const paisesHtml = () => fila().map((l, i) => (l.length ? `<h3>${i ? 'Fechados agora' : 'Abertos agora'}</h3>${l.map(([k]) => `<button class="vki" data-ir="venko/${k}" ${k === id ? 'aria-current="page"' : ''}><b>${V.paises[k].n}</b><span data-rel="${k}"></span></button>`).join('')}` : '')).join('');
@@ -21,20 +21,20 @@ window.TelaVenko = function (K) {
   function bate() {
     const c = chave(), cx = $('#vkp'); if (cx && c !== ordem) { const foco = cx.contains(document.activeElement) && document.activeElement.dataset.ir; ordem = c; cx.innerHTML = paisesHtml(); if (foco) $(`#vkp [data-ir="${foco}"]`).focus({ preventScroll: true }); }
     $$('[data-rel]').forEach(e => { const r = V.relogio(V.paises[e.dataset.rel]); e.className = r.aberto ? 'aberto' : ''; e.innerHTML = `<em>${quando(r)}</em><i class="num">${r.hora}</i>`; });
-    const p = V.paises[id]; if (p && $('#agora')) { const r = V.relogio(p); $('#agora').innerHTML = `<b class="num">${r.hora}</b><span>${SEM[r.dia]} em ${esc(p.cid)}<small>${r.aberto ? 'Aberto agora' : r.folga ? 'Feriado hoje' : `Fechado agora, ${quando(r)}`}. No teu relógio, liga entre ${r.de} e ${r.ate}${p.sexta ? '. Na sexta, fecha ao meio-dia de lá' : ''}.</small></span>`; $('#agora').className = 'agora' + (r.aberto ? ' aberto' : ''); }
+    const p = V.paises[id]; if (p && $('#agora')) { const r = V.relogio(p); $('#agora').innerHTML = `<b class="num">${r.hora}</b><span>${SEM[r.dia]} em ${esc(p.cid)}<small>${r.aberto ? 'Aberto agora' : r.folga ? 'Feriado hoje' : `Fechado agora, ${quando(r)}`}. No seu relógio, ligue entre ${r.de} e ${r.ate}${p.sexta ? '. Na sexta, fecha ao meio-dia de lá' : ''}.</small></span>`; $('#agora').className = 'agora' + (r.aberto ? ' aberto' : ''); }
   }
 
-  /* ---------- cena: o que ele diz, o que quer dizer, o que tu respondes ---------- */
-  const cena = (k, sorteio) => { const p = V.paises[k], c = p.cena; return `<section class="bloco cena"><p class="fraca">${sorteio ? `Comprador: ${esc(p.n)}` : 'O comprador diz'}</p><p class="en" lang="en">${esc(c[0])}</p><div class="acoes">${falar(c[0])}</div><p><b>O que tu respondes?</b></p>${K.mistura(c[2].map((o, i) => [o, i])).map(([o, i]) => `<button class="opc" lang="en" data-e="vkcena:${k}:${i}">${esc(o)}</button>`).join('')}<div class="volta-r"></div></section>`; };
+  /* ---------- cena: o que ele diz, o que quer dizer, o que você responde ---------- */
+  const cena = (k, sorteio) => { const p = V.paises[k], c = p.cena; return `<section class="bloco cena"><p class="fraca">${sorteio ? `Comprador: ${esc(p.n)}` : 'O comprador diz'}</p><p class="en" lang="en">${esc(c[0])}</p><div class="acoes">${falar(c[0])}</div><p><b>O que você responde?</b></p>${K.mistura(c[2].map((o, i) => [o, i])).map(([o, i]) => `<button class="opc" lang="en" data-e="vkcena:${k}:${i}">${esc(o)}</button>`).join('')}<div class="volta-r"></div></section>`; };
   function responde(k, i, b) { const c = V.paises[k].cena; if (+i === c[3]) b.classList.add('boa'); opcoes(b, c[3], c[4]); $('.volta-r', b.closest('.bloco')).insertAdjacentHTML('beforeend', `<p class="serve"><b>O que ele quis dizer</b>${esc(c[1])}</p><div class="acoes">${falar(c[2][c[3]])}${id === 'mesa' ? '<button class="pil cheia" data-e="vkoutra">Outro comprador</button>' : ''}</div>`); }
 
   /* ---------- país ---------- */
   // sem data na tela; só avisa quando a regra ficou velha a ponto de poder ter mudado
-  const velha = () => ((new Date(dia()) - new Date(V.em)) / 864e5 > 30 ? '<p class="fraca">Esta regra pode ter mudado. Confere antes de cotar.</p>' : '');
+  const velha = () => ((new Date(dia()) - new Date(V.em)) / 864e5 > 30 ? '<p class="fraca">Esta regra pode ter mudado. Confira antes de cotar.</p>' : '');
   function compra(k) {
     const p = V.paises[k], c0 = p.compras.find(x => x[0] === prodPais) || p.compras[0], n = M[k].regra[c0[0]], c = n ? [c0[0], c0[1], ...n] : c0, v = vendeu(c[0], p.cx);
     return `<div class="filtros" role="group" aria-label="Produto">${p.compras.map(x => `<button class="pil" data-e="vkprod:${k}:${x[0]}" aria-pressed="${x === c0}">${esc(V.CAP[x[0]])}</button>`).join('')}</div>
-      <p>${v ? `O Brasil vendeu <b>${dol(v[1])}</b>, ${ton(v[2])}, de ${meses()}.` : `Quase nada vendido de ${meses()}.`}</p><p class="serve"><b>Pergunta primeiro</b>${esc(c[1])}</p>${c[2] ? `<div class="cuida"><p><b>Regra para entrar</b>${esc(c[2])}</p>${velha()}</div><div class="fts um">${link(c[3])}</div>` : '<p class="fraca">Não pesquisei regra de entrada deste produto. Pergunta ao importador o que ele precisa receber.</p>'}`;
+      <p>${v ? `O Brasil vendeu <b>${dol(v[1])}</b>, ${ton(v[2])}, de ${meses()}.` : `Quase nada vendido de ${meses()}.`}</p><p class="serve"><b>Pergunte primeiro</b>${esc(c[1])}</p>${c[2] ? `<div class="cuida"><p><b>Regra para entrar</b>${esc(c[2])}</p>${velha()}</div><div class="fts um">${link(c[3])}</div>` : '<p class="fraca">Não pesquisei regra de entrada deste produto. Pergunte ao importador o que ele precisa receber.</p>'}`;
   }
   // cinco partes por país; a parte aberta continua a mesma quando troca de país, para comparar um com o outro
   const perguntas = k => { const l = nivel === 'medio' ? M[k].lembrar : CU[k][nivel]; return `<div class="partes niveis" role="group" aria-label="Nível">${Object.entries(NIVEL).map(([n, t]) => `<button data-e="vknivel:${k}:${n}" aria-pressed="${n === nivel}">${t}</button>`).join('')}</div>${l.map(([q, a]) => `<details class="lemb"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}`; };
@@ -48,12 +48,12 @@ window.TelaVenko = function (K) {
       const g = LINGUA[k] || 'en-US';
       return `<h3>Como se negocia</h3>${linhas(p.jeito)}<h3>Como cumprimentar</h3><p class="en">${esc(m.oi[0])}</p><p>${esc(m.oi[1])}</p>
         <h3>A primeira mensagem</h3><p class="en msg" lang="${g}">${esc(m.msg[0])}</p><div class="acoes">${falar(m.msg[0], g)}</div><p class="fraca nota">${esc(m.msg[1])}</p>
-        <h3>O que ouves e o que responder</h3><ul class="falas">${m.conversa.map(([a, b, c]) => `<li><p class="en" lang="${g}">${esc(a)}</p><p>${esc(b)}</p><p class="serve"><b>Responde</b><span lang="${g}">${esc(c)}</span></p><div class="acoes">${falar(c.replace(/\s*\([^)]*\)/g, ''), g)}</div></li>`).join('')}</ul>
+        <h3>O que ouve e o que responder</h3><ul class="falas">${m.conversa.map(([a, b, c]) => `<li><p class="en" lang="${g}">${esc(a)}</p><p>${esc(b)}</p><p class="serve"><b>Responde</b><span lang="${g}">${esc(c)}</span></p><div class="acoes">${falar(c.replace(/\s*\([^)]*\)/g, ''), g)}</div></li>`).join('')}</ul>
         <div class="erro"><b>${ico('x')}O erro que custa caro</b><p>${esc(p.erro)}</p></div><h3>O que evitar</h3>${pronto(m.nunca)}${fontes([...p.f.filter(x => !/paga|pagamento/i.test(x[0])), ...m.fc])}<p class="fraca nota">Costume é tendência do lugar, não regra sobre cada pessoa. As falas são exemplos.</p>`;
     },
     venda: (k, p, m) => `<h3>Regra de cada produto</h3><div id="compra">${compra(k)}</div><h3>O que perguntar</h3>${pronto(m.perguntas)}<h3>Da regra ao embarque</h3><ol class="vend">${m.passos.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>
-        <h3>Como tu recebes</h3><p>${esc(m.paga || p.paga)}</p><div class="erro"><b>${ico('x')}${esc(m.risco[0])}</b><p>${esc(m.risco[1])}</p></div><h3>O que ainda não está confirmado</h3>${pronto(m.duvida)}${fontes([...p.f.filter(x => /paga/i.test(x[0])), ...m.fv, ...(k === 'eua' ? [window.Novidades.itens.eua.f] : [])])}`,
-    lembrar: (k, p, m) => `<p class="frase">Responde em voz alta. Só depois toca para conferir.</p><div id="pergs">${perguntas(k)}</div><h3>Na mesa</h3>${cena(k)}`,
+        <h3>Como você recebe</h3><p>${esc(m.paga || p.paga)}</p><div class="erro"><b>${ico('x')}${esc(m.risco[0])}</b><p>${esc(m.risco[1])}</p></div><h3>O que ainda não está confirmado</h3>${pronto(m.duvida)}${fontes([...p.f.filter(x => /paga/i.test(x[0])), ...m.fv, ...(k === 'eua' ? [window.Novidades.itens.eua.f] : [])])}`,
+    lembrar: (k, p, m) => `<p class="frase">Responda em voz alta. Só depois toque para conferir.</p><div id="pergs">${perguntas(k)}</div><h3>Na mesa</h3>${cena(k)}`,
   };
   const COMEX = ['Exportação por país, Comex Stat', 'https://comexstat.mdic.gov.br/pt/geral'], MEDIDA = `<p class="fraca nota">Distância medida neste mapa, de porto a porto, com erro de até 3%. Dias a ${R.NOS} nós, sem contar paradas: com escala e troca de navio, leva mais.</p>`;
   function pais(k) {
@@ -62,7 +62,7 @@ window.TelaVenko = function (K) {
   }
 
   /* ---------- rotas: todos os pontos no mundo e a distância de cada país ---------- */
-  const rotasTela = () => { const l = Object.keys(V.paises).map(k => [k, R.milhas(R.paises[k].r[0][2]), R.paises[k].r[0][1]]).sort((a, b) => a[1] - b[1]), mx = l.at(-1)[1]; return `<p class="frase">Toca em um ponto para saber o que ele muda no negócio.</p><div id="rota"></div><h3>${esc(R.todas.q)}</h3>${R.todas.a.map(x => `<p>${esc(x)}</p>`).join('')}<h3>De Rio Grande até lá</h3>${l.map(([k, m, porto]) => `<div class="comp"><span><button data-ir="venko/${k}">${esc(V.paises[k].n)}</button><small>${esc(porto)}</small></span><div><i style="width:${m / mx * 100}%"></i></div><span class="val">${Math.round(R.dias(m))} dias</span></div>`).join('')}${MEDIDA}`; };
+  const rotasTela = () => { const l = Object.keys(V.paises).map(k => [k, R.milhas(R.paises[k].r[0][2]), R.paises[k].r[0][1]]).sort((a, b) => a[1] - b[1]), mx = l.at(-1)[1]; return `<p class="frase">Toque em um ponto para saber o que ele muda no negócio.</p><div id="rota"></div><h3>${esc(R.todas.q)}</h3>${R.todas.a.map(x => `<p>${esc(x)}</p>`).join('')}<h3>De Rio Grande até lá</h3>${l.map(([k, m, porto]) => `<div class="comp"><span><button data-ir="venko/${k}">${esc(V.paises[k].n)}</button><small>${esc(porto)}</small></span><div><i style="width:${m / mx * 100}%"></i></div><span class="val">${Math.round(R.dias(m))} dias</span></div>`).join('')}${MEDIDA}`; };
 
   /* ---------- produtos ---------- */
   function produto(k) {
@@ -76,16 +76,16 @@ window.TelaVenko = function (K) {
   }
 
   /* ---------- a venda e a conta da tonelada ---------- */
-  const CAMPOS = { compra: ['Compra, por tonelada', 'R$'], estrada: ['Caminhão até o porto', 'R$'], porto: ['Porto e papéis', 'R$'], dolar: ['Dólar', 'R$'], margem: ['Tua margem, por tonelada', 'US$'], mar: ['Frete do navio', 'US$'], ton: ['Toneladas', ''] };
-  const contaR = () => { const c = V.tonelada(conta); if (!Object.values(c).every(Number.isFinite)) return '<p class="fraca">Preenche o dólar e a compra para ver a conta.</p>'; const d = x => 'US$ ' + f(x, 2); return `<dl class="modo"><dt>Custo no porto</dt><dd>${d(c.custo)}</dd><dt>Preço FOB</dt><dd><b>${d(c.fob)}</b></dd><dt>Preço CFR</dt><dd><b>${d(c.cfr)}</b></dd><dt>Tu ganhas</dt><dd>US$ ${f(c.ganho, 0)}</dd></dl><p class="serve"><b>Se o dólar cair 2% antes de receber</b>Somem US$ ${f(c.perde, 0)}${c.ganho > 0 ? `, ou ${f(c.parte, 0)}% do teu ganho. Com queda de ${f(c.zera, 1)}%, tu trabalhaste de graça` : ''}.</p>`; };
-  const venda = () => `<p class="frase">Doze passos, do pedido ao próximo pedido. Diz a frase em voz alta.</p><ol class="vend">${V.venda.map(([t, q, en, pt, a]) => `<li><b>${esc(t)}</b><p>${esc(q)}</p><p class="en" lang="en">${esc(en)}</p><p class="fraca">${esc(pt)}</p><div class="acoes">${falar(en)}<button class="pil" data-ir="t/${a}">Aula</button></div></li>`).join('')}</ol>
-      <h3>A conta de uma tonelada</h3><p>Muda os números e vê o quanto a margem é fina.</p><div class="campos">${Object.entries(CAMPOS).map(([k, [n, a]]) => `<label class="campo"><span>${n}</span><div>${a ? `<em>${a}</em>` : ''}<input data-escreve="vk:${k}" type="text" inputmode="decimal" value="${f(conta[k], k === 'dolar' ? 2 : 0)}" autocomplete="off"></div></label>`).join('')}</div><div id="tonr" aria-live="polite">${contaR()}</div><p class="fraca nota">Números de exemplo, menos o dólar. Falta o custo do dinheiro parado entre pagar e receber.</p>
+  const CAMPOS = { compra: ['Compra, por tonelada', 'R$'], estrada: ['Caminhão até o porto', 'R$'], porto: ['Porto e papéis', 'R$'], dolar: ['Dólar', 'R$'], margem: ['Sua margem, por tonelada', 'US$'], mar: ['Frete do navio', 'US$'], ton: ['Toneladas', ''] };
+  const contaR = () => { const c = V.tonelada(conta); if (!Object.values(c).every(Number.isFinite)) return '<p class="fraca">Preencha o dólar e a compra para ver a conta.</p>'; const d = x => 'US$ ' + f(x, 2); return `<dl class="modo"><dt>Custo no porto</dt><dd>${d(c.custo)}</dd><dt>Preço FOB</dt><dd><b>${d(c.fob)}</b></dd><dt>Preço CFR</dt><dd><b>${d(c.cfr)}</b></dd><dt>Você ganha</dt><dd>US$ ${f(c.ganho, 0)}</dd></dl><p class="serve"><b>Se o dólar cair 2% antes de receber</b>Somem US$ ${f(c.perde, 0)}${c.ganho > 0 ? `, ou ${f(c.parte, 0)}% do seu ganho. Com queda de ${f(c.zera, 1)}%, você trabalhou de graça` : ''}.</p>`; };
+  const venda = () => `<p class="frase">Doze passos, do pedido ao próximo pedido. Diga a frase em voz alta.</p><ol class="vend">${V.venda.map(([t, q, en, pt, a]) => `<li><b>${esc(t)}</b><p>${esc(q)}</p><p class="en" lang="en">${esc(en)}</p><p class="fraca">${esc(pt)}</p><div class="acoes">${falar(en)}<button class="pil" data-ir="t/${a}">Aula</button></div></li>`).join('')}</ol>
+      <h3>A conta de uma tonelada</h3><p>Mude os números e veja o quanto a margem é fina.</p><div class="campos">${Object.entries(CAMPOS).map(([k, [n, a]]) => `<label class="campo"><span>${n}</span><div>${a ? `<em>${a}</em>` : ''}<input data-escreve="vk:${k}" type="text" inputmode="decimal" value="${f(conta[k], k === 'dolar' ? 2 : 0)}" autocomplete="off"></div></label>`).join('')}</div><div id="tonr" aria-live="polite">${contaR()}</div><p class="fraca nota">Números de exemplo, menos o dólar. Falta o custo do dinheiro parado entre pagar e receber.</p>
       <h3>Sinais de golpe</h3>${pronto(V.trabalho.golpe)}${fontes(V.trabalho.f.golpe)}`;
 
   /* ---------- o trabalho ---------- */
-  const trabalho = () => { const t = V.trabalho; return `<p class="frase">${esc(t.frase)}</p><h3>A empresa, pelo site dela</h3>${linhas(t.empresa)}<h3>O curso, na ordem da venda</h3><p>Uma parte por vez. Fecha a tela e explica no caderno antes de passar para a próxima.</p><ol class="vend curso">${t.curso.map(([n, q, l]) => `<li><b>${esc(n)}</b><p>${esc(q)}</p>${l.map(x => item(x)).join('')}</li>`).join('')}</ol>
-      <h3>Estás pronto quando consegues, sem olhar</h3>${pronto(t.pronto)}<h3>Quando a carga não passa pelo Brasil</h3><p>${esc(t.fora)}</p>${fontes([t.f.site, t.f.b2b, t.f.vaga])}<p class="fraca nota">Página de estudo, feita com o que é público. Não é da Venko nem fala por ela.</p>`; };
-  const mesa = k => `<p class="frase">Um comprador por vez. Lê, responde em voz alta e só depois toca.</p><div id="mesa">${cena(k, true)}</div>`;
+  const trabalho = () => { const t = V.trabalho; return `<p class="frase">${esc(t.frase)}</p><h3>A empresa, pelo site dela</h3>${linhas(t.empresa)}<h3>O curso, na ordem da venda</h3><p>Uma parte por vez. Feche a tela e explique no caderno antes de passar para a próxima.</p><ol class="vend curso">${t.curso.map(([n, q, l]) => `<li><b>${esc(n)}</b><p>${esc(q)}</p>${l.map(x => item(x)).join('')}</li>`).join('')}</ol>
+      <h3>Está pronto quando consegue, sem olhar</h3>${pronto(t.pronto)}<h3>Quando a carga não passa pelo Brasil</h3><p>${esc(t.fora)}</p>${fontes([t.f.site, t.f.b2b, t.f.vaga])}<p class="fraca nota">Página de estudo, feita com o que é público. Não é da Venko nem fala por ela.</p>`; };
+  const mesa = k => `<p class="frase">Um comprador por vez. Leia, responda em voz alta e só depois toque.</p><div id="mesa">${cena(k, true)}</div>`;
   let ultimo = ''; const sorteia = () => { const l = Object.keys(V.paises).filter(k => k !== ultimo); return (ultimo = l[Math.floor(Math.random() * l.length)]); };
 
   function abrir(arg) {

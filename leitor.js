@@ -16,7 +16,7 @@ window.Leitor = (() => {
     const mostra = (...x) => { if (de !== n || f !== $('#lt-folha')) return; f.replaceChildren(...x); f.classList.remove('indo'); const c = $('#lt-meio'), a = f.querySelector('mark'); c.scrollTop = 0; c.scrollLeft = 0; if (a) { const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); c.scrollTop = r.top - q.top - q.height * .22; c.scrollLeft = r.left - q.left - 16; } };
     const marca = ([a, b, c, e]) => { const x = document.createElement('mark'); x.style.cssText = `left:${a * 100}%;top:${b * 100}%;width:${(c - a) * 100}%;height:${(e - b) * 100}%`; return x; };
     g.alt = `${nome} ${n} de ${o.nome}`; g.onload = () => mostra(g, ...m.map(marca));
-    g.onerror = () => mostra('Esta página não abriu. Usa o botão Abrir o arquivo.'); g.src = `paginas/${o.k}/${n}.webp`;
+    g.onerror = () => mostra('Esta página não abriu. Use o botão Abrir o arquivo.'); g.src = `paginas/${o.k}/${n}.webp`;
   }
   const vai = i => { if (o && tem(o.k, i)) { n = i; pinta(); } };
   function fechar() { const d = $('#leitor'); if (d?.open) d.close(); }

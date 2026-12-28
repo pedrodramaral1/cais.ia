@@ -87,7 +87,7 @@
     const v = conta.parcelas.reduce((s, p) => s + p.valor * (p.etapa === 0 ? 1 : Math.min(1, Math.max(0, (pos - p.etapa + .62) / .6))), 0) / qtd;
     $('#grande').innerHTML = `R$ ${f(v)}<small>por ${un1()}</small>`; r.setAttribute('aria-valuetext', `${PARADAS[op.modal][et]}, ${rs(v)} por ${un1()}`);
     const x = conta.fabrica ? v / conta.fabrica : 0, meu = pos >= conta.incoterm.risco - .05;
-    $('#sub').textContent = !conta.fabrica ? 'Escreve o preço do fornecedor, em Dados.' : (x < 1.05 ? 'É o preço do vendedor.' : `${f(x)} vezes o preço de fábrica.`) + (meu ? ' Se a carga se perder aqui, o prejuízo é teu.' : ' Se a carga se perder aqui, o prejuízo é do vendedor.');
+    $('#sub').textContent = !conta.fabrica ? 'Escreva o preço do fornecedor, em Dados.' : (x < 1.05 ? 'É o preço do vendedor.' : `${f(x)} vezes o preço de fábrica.`) + (meu ? ' Se a carga se perder aqui, o prejuízo é seu.' : ' Se a carga se perder aqui, o prejuízo é do vendedor.');
     $$('[data-parada]').forEach((b, i) => (i === et ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   }
   function cuidados(r) {
@@ -115,11 +115,11 @@
   const ate = m => { const [a, b] = m.split('-'); return `${['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][b - 1]} de ${a}`; };
   // o que é dado do governo e o que é chute, dito antes dos campos
   function origemDados() {
-    const o = op.fonte; if (!o) return op.exemplo ? '<p class="veio largo">Exemplo para treinar, com preço e frete inventados. Para usar um produto real, acha ele em Mercado.</p>' : '';
-    const p = o.pais ? `Preço${op.frete ? ' e frete são' : ' é'} a média do que o Brasil pagou em 12 meses, até ${ate(o.ate)}. Quem mais vendeu: ${esc(o.pais)}, com ${f(o.parte * 100, 0)}%.` : 'O Brasil quase não importou este produto em 12 meses: escreve o preço do teu fornecedor.';
-    return `<div class="veio largo"><b>${esc(o.oficial)}</b><p>${p}</p><p>${o.livre ? `Vem do Mercosul: não paga Imposto de Importação se tiver certificado de origem. De outro país seria ${mostra(o.ii)}%.` : 'Imposto de Importação, IPI, PIS e Cofins são os deste código.'}</p><p class="fraca">Quantidade, custos no Brasil, ICMS e prazos são suposição. Troca pelos teus.</p></div>`;
+    const o = op.fonte; if (!o) return op.exemplo ? '<p class="veio largo">Exemplo para treinar, com preço e frete inventados. Para usar um produto real, ache ele em Mercado.</p>' : '';
+    const p = o.pais ? `Preço${op.frete ? ' e frete são' : ' é'} a média do que o Brasil pagou em 12 meses, até ${ate(o.ate)}. Quem mais vendeu: ${esc(o.pais)}, com ${f(o.parte * 100, 0)}%.` : 'O Brasil quase não importou este produto em 12 meses: escreve o preço do seu fornecedor.';
+    return `<div class="veio largo"><b>${esc(o.oficial)}</b><p>${p}</p><p>${o.livre ? `Vem do Mercosul: não paga Imposto de Importação se tiver certificado de origem. De outro país seria ${mostra(o.ii)}%.` : 'Imposto de Importação, IPI, PIS e Cofins são os deste código.'}</p><p class="fraca">Quantidade, custos no Brasil, ICMS e prazos são suposição. Troque pelos seus.</p></div>`;
   }
-  const vende = () => { const i = C.INCOTERMS[op.incoterm]; return i.tributos ? 'O vendedor paga tudo, até o imposto daqui.' : i.entrega ? 'O vendedor paga até a tua cidade. Tu pagas os impostos.' : i.frete ? `O vendedor paga a viagem${i.seguro ? ' e o seguro' : ''}, mas se a carga se perder no caminho o prejuízo é teu.` : i.origem ? 'O vendedor paga até embarcar. A viagem, o seguro e o risco são teus.' : 'O vendedor só entrega na porta dele. O resto é contigo.'; };
+  const vende = () => { const i = C.INCOTERMS[op.incoterm]; return i.tributos ? 'O vendedor paga tudo, até o imposto daqui.' : i.entrega ? 'O vendedor paga até a sua cidade. Você paga os impostos.' : i.frete ? `O vendedor paga a viagem${i.seguro ? ' e o seguro' : ''}, mas se a carga se perder no caminho o prejuízo é seu.` : i.origem ? 'O vendedor paga até embarcar. A viagem, o seguro e o risco são seus.' : 'O vendedor só entrega na porta dele. O resto é com você.'; };
   function painelDados() {
     const m = op.moeda === 'EUR' ? '€' : 'US$', mar = op.modal === 'mar';
     return `<div class="campos">${origemDados()}${campo('Produto', 'nome', '', { texto: 1, largo: 1 })}${campo('Código (NCM)', 'ncm', '', { texto: 1 })}${campo('Chega em', 'chegada', '', { tipo: 'date' })}
@@ -128,7 +128,7 @@
       ${grupo('impostos', 'Impostos', 'O que se paga para entrar no Brasil', `${campo('Imposto de Importação', 'ii', '%', { dica: 'Para o produto entrar no país.' })}${campo('IPI', 'ipi', '%', { dica: 'Sobre produto industrializado.' })}${campo('PIS', 'pis', '%', { dica: 'Acaba em março de 2027.' })}${campo('Cofins', 'cofins', '%', { dica: 'Acaba em março de 2027.' })}${campo('ICMS', 'icms', '%', { largo: 1, dica: 'Imposto do estado. 17% é a regra geral do RS. Alimento pode pagar menos: confirma com o contador.' })}`)}
       ${grupo('chegada', 'Chegada', mar ? 'Porto, caminhão e contêiner' : 'Liberação e entrega', `${campo(mar ? 'Porto e despachante' : 'Liberação e despachante', 'porto', '', { antes: 'R$', dica: 'Despachante cuida da papelada.' })}${campo('Caminhão até a porta', 'entrega', '', { antes: 'R$' })}${mar ? `${campo('Dias até devolver o contêiner', 'diasPorto')}${campo('Dias sem multa', 'livres')}${campo('Multa por dia de atraso', 'demurrage', '', { antes: m })}${campo('Contêineres', 'conteineres')}` : campo('Dias até liberar', 'diasPorto')}`)}
       ${grupo('dinheiro', 'Tempo e dinheiro', 'O custo de esperar para vender', `${campo('Dias até vender', 'estoque')}${campo('Prazo para pagar o vendedor', 'prazo', 'dias')}${campo('Juros da empresa', 'juros', '% ao mês')}`)}
-      ${grupo('finos', 'Ajustes finos', 'Só se o teu caso pedir', `${campo(`Taxa antidumping por ${un1()}`, 'antidumping', '', { antes: m, dica: 'Contra preço baixo demais.' })}${campo('Taxa Siscomex', 'siscomex', '', { antes: 'R$', dica: 'Registro da importação.' })}${escolha('Como a empresa paga imposto', 'regime', { real: 'Lucro real', presumido: 'Lucro presumido', simples: 'Simples' }, 'Define quanto imposto volta como crédito.')}${chave('Somar a CBS na conta do ICMS. O estado diz que sim, e a Justiça ainda discute', 'cbsNoIcms')}${chave('Este produto continua pagando IPI depois de março de 2027', 'mantemIpi')}`)}</div>`;
+      ${grupo('finos', 'Ajustes finos', 'Só se o seu caso pedir', `${campo(`Taxa antidumping por ${un1()}`, 'antidumping', '', { antes: m, dica: 'Contra preço baixo demais.' })}${campo('Taxa Siscomex', 'siscomex', '', { antes: 'R$', dica: 'Registro da importação.' })}${escolha('Como a empresa paga imposto', 'regime', { real: 'Lucro real', presumido: 'Lucro presumido', simples: 'Simples' }, 'Define quanto imposto volta como crédito.')}${chave('Somar a CBS na conta do ICMS. O estado diz que sim, e a Justiça ainda discute', 'cbsNoIcms')}${chave('Este produto continua pagando IPI depois de março de 2027', 'mantemIpi')}`)}</div>`;
   }
   function corpo() {
     if (!$('#corpo')) return; $$('[data-painel]').forEach(b => b.setAttribute('aria-pressed', b.dataset.painel === painel)); if (cena) cena.marcar(aberta);
@@ -243,12 +243,12 @@
   // claro, escuro ou igual ao aparelho. Quem aplica é window.Tela, no index.html, antes de a página aparecer
   // menu pequeno no canto, como no X: abre ao lado do ícone e some ao escolher ou tocar fora
   const icoTela = () => ico(document.documentElement.classList.contains('claro') ? 'sol' : 'lua');
-  function fechaTela(e) { const m = $('#mtela'); if (!m || (e && (m.contains(e.target) || e.target.closest?.('.engr')))) return; m.remove(); $('.engr')?.setAttribute('aria-expanded', 'false'); }
+  function fechaTela(e) { const m = $('#mtela'); if (!m || (e && (m.contains(e.target) || e.target.closest?.('.apa')))) return; m.remove(); $('.apa')?.setAttribute('aria-expanded', 'false'); }
   function aparencia() {
-    if ($('#mtela')) return fechaTela(); const v = window.Tela(), b = $('.engr'); if (!b) return; b.setAttribute('aria-expanded', 'true');
+    if ($('#mtela')) return fechaTela(); const v = window.Tela(), b = $('.apa'); if (!b) return; b.setAttribute('aria-expanded', 'true');
     b.insertAdjacentHTML('afterend', `<div id="mtela" role="menu" aria-label="Aparência">${[['escuro', 'lua', 'Escuro'], ['claro', 'sol', 'Claro'], ['auto', 'aparelho', 'Automático']].map(([k, i, n]) => `<button role="menuitemradio" data-tema="${k}" aria-checked="${v === k}">${ico(i)}<span>${n}</span>${v === k ? ico('certo') : ''}</button>`).join('')}</div>`); $('#mtela [aria-checked=true]').focus({ preventScroll: true });
   }
-  document.addEventListener('pointerdown', fechaTela); document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mtela')) { fechaTela(); $('.engr')?.focus(); } });
+  document.addEventListener('pointerdown', fechaTela); document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mtela')) { fechaTela(); $('.apa')?.focus(); } });
   function folha() {
     const d = $('#folha'); d.setAttribute('aria-label', 'Operações'); d.innerHTML = `<div class="cab"><h3>Operações</h3><button data-a="fechar" aria-label="Fechar" style="width:44px;height:44px;display:grid;place-items:center">${ico('x')}</button></div>${guarda.ops.map(o => `<div class="lin" aria-current="${o.id === op.id}"><button data-op="${o.id}">${esc(o.nome)}</button><button data-apaga="${o.id}" aria-label="Excluir ${esc(o.nome)}">${ico('x')}</button></div>`).join('')}<div class="acoes"><button class="pil cheia" data-a="nova">Nova operação</button><button class="pil" data-a="copiar">Duplicar esta</button></div>`; if (!d.open) d.showModal();
   }
@@ -258,7 +258,7 @@
   const raiz = () => (ABAS[aba] ? 'praticar' : aba === 'p' && /^(pergunta|metodo)$/.test(arg) ? 'estudar' : { t: 'estudar', p: 'praticar' }[aba] || aba);
   function barra() { $('#barra').innerHTML = `<div class="so marca"><b class="num">Cais</b><button data-a="encolher" aria-label="Encolher a barra">${ico('encolher')}</button></div>` + Object.entries(MENU).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === raiz() ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('') + (raiz() === 'praticar' ? `<div class="so subs">${Object.entries(ABAS).map(([k, t]) => `<button class="it" data-ir="${k}" aria-label="${t}" ${k === aba ? 'aria-current="page"' : ''}>${ico(k)}<span>${t}</span></button>`).join('')}</div>` : ''); }
   function atualizar() { if (aba === 'viagem') pintaViagem(); else if (aba === 'exportar') pintaExportar(); else if (aba === 'cambio') pintaCambio(true); else if (aba === 'carga') pintaCarga(); }
-  function desenhar() { limpar(); limpar = () => {}; barra(); const sim = { viagem: telaViagem, cotacoes: telaCotacoes, exportar: telaExportar, cambio: telaCambio, carga: telaCarga, passos: telaPassos }[aba]; if (sim) { sim(); const v = `<button class="volta" data-ir="praticar" aria-label="Voltar para Praticar">${ico('volta')}</button>`, h = $('.pg > header h2'); if (h) h.outerHTML = `<div class="cz">${v}${h.outerHTML}</div>`; else $('.topo').insertAdjacentHTML('afterbegin', v); } else limpar = estudo.abrir(aba, arg) || (() => {}); $('#tela').insertAdjacentHTML('afterbegin', `<button class="engr ${MENU[aba] && !(arg && aba !== 'noticias') ? '' : 'sub'}" data-a="aparencia" aria-label="Aparência" aria-haspopup="menu" aria-expanded="false">${icoTela()}</button>`); centra(); $('#tela').scrollTop = 0; }
+  function desenhar() { limpar(); limpar = () => {}; barra(); const sim = { viagem: telaViagem, cotacoes: telaCotacoes, exportar: telaExportar, cambio: telaCambio, carga: telaCarga, passos: telaPassos }[aba]; if (sim) { sim(); const v = `<button class="volta" data-ir="praticar" aria-label="Voltar para Praticar">${ico('volta')}</button>`, h = $('.pg > header h2'); if (h) h.outerHTML = `<div class="cz">${v}${h.outerHTML}</div>`; else $('.topo').insertAdjacentHTML('afterbegin', v); } else limpar = estudo.abrir(aba, arg) || (() => {}); $('#tela').insertAdjacentHTML('afterbegin', `<button class="engr atz ${MENU[aba] && !(arg && aba !== 'noticias') ? '' : 'sub'}" data-e="atualizar" aria-label="Atualizar tudo" title="Atualizar tudo" ${estudo.ocupado() ? 'aria-busy="true"' : ''}>${ico('rever')}</button><button class="engr apa ${MENU[aba] && !(arg && aba !== 'noticias') ? '' : 'sub'}" data-a="aparencia" aria-label="Aparência" aria-haspopup="menu" aria-expanded="false">${icoTela()}</button>`); centra(); $('#tela').scrollTop = 0; }
   // aba escolhida fica à vista quando a fileira é maior que a tela
   const centra = () => $$('#tela .seg [aria-pressed=true], #tela .partes [aria-pressed=true]').forEach(b => { const p = b.parentElement; if (p.scrollWidth > p.clientWidth) p.scrollLeft = b.offsetLeft - (p.clientWidth - b.offsetWidth) / 2; });
   // endereço: #tela ou #tela/assunto. t = tópico, p = prática
@@ -272,7 +272,7 @@
     return { livre, preco: +v.toFixed(casas), quantidade, frete: Math.round(p.fr / p.est * quantidade), modal: p.modal, incoterm: p.modal === 'mar' ? 'FOB' : 'FCA', ii: livre ? 0 : cheio, transito: { terra: 5, mar: 35, ar: 5 }[p.modal], origem: 0, antidumping: 0, prazo: 0 }; }
   async function simularProduto(k, usar) {
     k = window.NCM.so(k); const tem = !usar && guarda.ops.find(o => o.fonte?.k === k), antes = op.id;
-    if (tem) { trocar(tem.id); painel = 'dados'; aberta = ''; pos = 4; ir('viagem'); avisar(`${tem.nome}: abri a que já tinhas`); return; }
+    if (tem) { trocar(tem.id); painel = 'dados'; aberta = ''; pos = 4; ir('viagem'); avisar(`${tem.nome}: abri a que já tinha`); return; }
     avisar('Buscando o preço real no Comex Stat.'); await window.NCM.carregar(); const N = window.NCM, a = N.aliquota(k, hoje()); if (!a || !N.uma(k)) { avisar('Esse código não existe na tabela'); return; }
     let real = null; try { real = await N.compras(k); } catch { /* sem resposta: segue sem preço e diz */ }
     const p = real?.paises[0], c = p && daCompra(p, k, a.hoje), chegada = maisDias(60), ipi = N.ipi(k), base = { ncm: N.ponto(k), un: N.unidade(k), ii: a.hoje, ipi: +ipi || 0, ...federais(k, chegada), chegada, porto: 5200, entrega: 2600 };
@@ -287,7 +287,7 @@
   // código trocado à mão muda o produto inteiro: a operação que já tem preço fica guardada e nasce outra
   document.addEventListener('change', e => { if (e.target.dataset?.k !== 'ncm') return; const k = window.NCM.so(op.ncm); if (k.length !== 8 || k === window.NCM.so(ncmAntes)) return; const vazia = !op.preco; if (!vazia) { op.ncm = ncmAntes; salvar(); } simularProduto(k, vazia); });
 
-  const estudo = window.Estudo({ $, $$, esc, f, rs, us, ler, ico, avisar, ir, barra, mostra, ptax: () => guarda.ptax, dolar: buscarDolar, simular: k => simularProduto(k), fechaLado, abreLado, produtoAtual: () => op.fonte?.k });
+  const estudo = window.Estudo({ $, $$, esc, f, rs, us, ler, ico, avisar, ir, barra, mostra, ptax: () => guarda.ptax, dolar: buscarDolar, simular: k => simularProduto(k), fechaLado, abreLado, abreBarra: () => AO.lado(), redesenha() { const y = $('#tela').scrollTop; desenhar(); $('#tela').scrollTop = y; }, produtoAtual: () => op.fonte?.k });
 
   const AO = {
     ops: folha, aparencia, fechar() { $('#folha').close(); },
@@ -308,7 +308,7 @@
     else if (d.usar) { const q = op.cotacoes[+d.usar], { notas, nome, ...resto } = q; painel = 'conta'; const antes = JSON.parse(JSON.stringify(op)); Object.assign(op, resto); salvar(); pos = 0; ir('viagem'); setTimeout(() => irPara(4, 3600), 300); avisar(`Simulador com a cotação de ${nome}`, () => { Object.assign(op, antes); salvar(); desenhar(); }); }
     else if (d.tirar) { const i = +d.tirar, q = op.cotacoes.splice(i, 1)[0]; editando = -1; salvar(); pintaCotacoes(); avisar(`${q.nome} excluído`, () => { op.cotacoes.splice(i, 0, q); salvar(); desenhar(); }); }
     else if (d.sentido) { sentido = d.sentido; passoAberto = -1; telaPassos(); } else if (d.passo) { passoAberto = passoAberto === +d.passo ? -1 : +d.passo; const y = $('#tela').scrollTop; telaPassos(); $('#tela').scrollTop = y; } else if (d.ok) { const k = sentido + d.ok; op.passos[k] = !op.passos[k]; salvar(); const y = $('#tela').scrollTop; telaPassos(); $('#tela').scrollTop = y; }
-    else if (d.tema) { window.Tela(d.tema); fechaTela(); const b = $('.engr'); if (b) { b.innerHTML = icoTela(); b.focus({ preventScroll: true }); } if (cena) cena.ir(pos); }
+    else if (d.tema) { window.Tela(d.tema); fechaTela(); const b = $('.apa'); if (b) { b.innerHTML = icoTela(); b.focus({ preventScroll: true }); } if (cena) cena.ir(pos); }
     else if (d.op) { trocar(d.op); $('#folha').close(); aberta = ''; desenhar(); }
     else if (d.apaga) { const i = guarda.ops.findIndex(o => o.id === d.apaga), o = guarda.ops.splice(i, 1)[0]; if (!guarda.ops.length) guarda.ops.push(nova('Nova operação')); if (op.id === o.id) op = guarda.ops[0]; guarda.atual = op.id; gravar(guarda); folha(); desenhar(); $('#folha').close(); avisar(`${o.nome} excluída`, () => { guarda.ops.splice(i, 0, o); op = o; guarda.atual = o.id; gravar(guarda); desenhar(); }); }
   });

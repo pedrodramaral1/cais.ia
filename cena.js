@@ -7,7 +7,7 @@ window.Cena = function (cv, aoTocar, op) {
   const COR = { mercadoria: [230, 220, 200], caminho: [31, 159, 176], tributos: [217, 54, 31], chegada: [196, 150, 16] };
   const COLS = 14, BASE = 42, VAO = .34, ORDEM = ['mercadoria', 'caminho', 'tributos', 'chegada']; // a mercadoria ocupa sempre 3 andares: o que passa disso é custo
   const acaso = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
-  let W = 0, H = 0, pos = 0, blocos = [], alturas = [], marcado = '', geo = null, quadro = 0, viva = true, tAnt = 0, modo = 'mar', grupos = [], etapas = null, sel = 0, trole = null, carga = 1;
+  let W = 0, H = 0, pos = 0, blocos = [], alturas = [], marcado = '', geo = null, quadro = 0, viva = true, tAnt = 0, modo = 'mar', grupos = [], etapas = null, sel = -1, passa = -1, trole = null, carga = 1;
 
   function medir() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); pedir(); }
   function carregar(parcelas) {
@@ -62,7 +62,7 @@ window.Cena = function (cv, aoTocar, op) {
   }
   function desenhar(ms) {
     quadro = 0; if (!viva || !W) return; const t = ms / 1000, dt = Math.min(.05, t - tAnt || .016); tAnt = t;
-    const largo = W > 620, agua = H * (largo ? .735 : .715), vao = Math.min(W * 1.15, 900), mundo = e => W / 2 + (e - pos) * vao;
+    const largo = W > 620, agua = H * (etapas && H > W * 1.1 ? .66 : largo ? .735 : .715), vao = Math.min(W * 1.15, 900), mundo = e => W / 2 + (e - pos) * vao;
     dia = document.documentElement.classList.contains('claro'); x.fillStyle = dia ? '#fff' : '#000'; x.fillRect(0, 0, W, H);
     const h = x.createLinearGradient(0, agua - H * .35, 0, agua); h.addColorStop(0, dia ? 'rgba(214,232,240,0)' : 'rgba(60,34,8,0)'); h.addColorStop(1, dia ? '#d6e8f0' : `rgba(74,42,10,${.75 - .45 * Math.max(0, 1 - Math.abs(pos - 2))})`); x.fillStyle = h; x.fillRect(0, agua - H * .35, W, H * .35);
     const g = x.createLinearGradient(0, agua, 0, H); g.addColorStop(0, dia ? '#a5c8d4' : '#0d1214'); g.addColorStop(1, dia ? '#fff' : '#000'); x.fillStyle = g; x.fillRect(0, agua, W, H - agua);
@@ -124,16 +124,16 @@ window.Cena = function (cv, aoTocar, op) {
   }
   // seis pilhas de aulas e o guindaste segurando a próxima da etapa escolhida
   function pilhas(L, agua, conves, px, cw, bal, t, dt) {
-    const S = etapas.length, tudo = cw * COLS, passo = tudo / S, larg = passo * .86, max = Math.max(...etapas.map(e => e.length)), alto = Math.min(larg * .44, agua * .44 / max), topo = conves - max * alto; geo = { px, passo, topo: topo - 60, fundo: agua + 14, S };
+    const S = etapas.length, tudo = cw * COLS, passo = tudo / S, larg = passo * .86, max = Math.max(...etapas.map(e => e.length)), alto = Math.min(larg * (H > W * 1.1 ? .62 : .5), agua * .62 / max), topo = conves - max * alto; geo = { px, passo, topo: topo - 60, fundo: agua + 14, S };
     const caixa = (a, b, c, k, br) => { x.fillStyle = rgb(c, k); x.fillRect(a, b + 1, larg, alto - 2); x.fillStyle = 'rgba(0,0,0,.26)'; const n = Math.max(5, larg / 9 | 0); for (let j = 1; j < n; j++) x.fillRect(a + j * larg / n, b + 3, Math.max(1, larg / n * .32), alto - 6); x.fillStyle = `rgba(255,236,200,${br})`; x.fillRect(a, b + 1, larg, 1.4); };
     let n = 0; etapas.forEach((e, s) => {
-      const a = px + s * passo + (passo - larg) / 2, on = s === sel, prox = e.findIndex(q => !q.on);
+      const a = px + s * passo + (passo - larg) / 2, on = s === sel, calma = sel < 0, prox = e.findIndex(q => !q.on);
       e.forEach((q, i) => {
         const k = n++, y = conves - (i + 1) * alto; if (q.on && alturas[k] < 1) alturas[k] = parado || alturas[k] > .996 ? 1 : alturas[k] + (1 - alturas[k]) * Math.min(1, dt * 3.4);
         if (!q.on || alturas[k] < 1) { x.strokeStyle = on ? 'rgba(246,242,234,.85)' : 'rgba(200,192,176,.42)'; x.lineWidth = 1; x.strokeRect(a + .5, y + 1.5, larg - 1, alto - 3); }
-        if (q.on && dia && !on) { x.fillStyle = '#fff'; x.fillRect(a, y + 1, larg, alto - 2); } x.globalAlpha = dia && !on ? .42 : 1; if (q.on) caixa(a, y - (1 - alturas[k]) * (H * .3), COR.caminho, on ? 1.12 : dia ? .9 : .62, on ? .6 : .25); x.globalAlpha = 1;
+        if (q.on && dia && !on && !calma) { x.fillStyle = '#fff'; x.fillRect(a, y + 1, larg, alto - 2); } x.globalAlpha = dia && !on && !calma ? .42 : 1; if (q.on) caixa(a, y - (1 - alturas[k]) * (H * .3), COR.caminho, (calma || on ? .9 + acaso(k * 13) * .26 : dia ? .9 : .62), calma || on ? .6 : .25); x.globalAlpha = 1;
       });
-      const cy = conves - e.length * alto - 12; letra(on ? '700' : '500'); x.textAlign = 'center'; x.fillStyle = on ? (dia ? '#8a5a00' : '#ffc25a') : dia ? '#0f1419' : '#fff'; if (!(on && prox >= 0)) x.fillText(s + 1, a + larg / 2, cy);
+      const cy = conves - e.length * alto - 12; letra(on ? '700' : '500'); x.textAlign = 'center'; x.fillStyle = on ? (dia ? '#8a5a00' : '#ffc25a') : dia ? '#0f1419' : '#fff'; if (s === passa && op.rotulo) { const t = op.rotulo(s), w = x.measureText(t).width / 2; x.fillText(t, Math.min(W - w - 8, Math.max(w + 8, a + larg / 2)), cy); }
       if (on) { x.fillStyle = dia ? '#8a5a00' : '#ffc25a'; x.fillRect(a, conves + 5, larg, 3); }
       if (on && prox >= 0) {
         // o trole corre até a pilha escolhida; a carga balança e desce até quase encostar no lugar dela
@@ -155,7 +155,7 @@ window.Cena = function (cv, aoTocar, op) {
   const ro = new ResizeObserver(medir); ro.observe(cv);
   const onde = e => { const r = cv.getBoundingClientRect(); return achar(e.clientX - r.left, e.clientY - r.top); };
   cv.onclick = e => { const a = onde(e); if (a !== null) aoTocar(a); else if (!etapas) aoTocar(''); };
-  cv.onmousemove = e => { cv.style.cursor = onde(e) === null ? 'default' : 'pointer'; };
+  cv.onmousemove = e => { const a = onde(e); cv.style.cursor = a === null ? 'default' : 'pointer'; if (etapas) { passa = a ?? -1; pedir(); } }; cv.onmouseleave = () => { passa = -1; pedir(); };
   medir();
   return { modo(m) { modo = m; pedir(); }, carregar, etapas: trilha, escolher(i) { sel = i; pedir(); }, onde: i => (geo && etapas ? [geo.px + (i + .5) * geo.passo, geo.conves ?? geo.fundo - 40] : null), ir(p) { pos = p; pedir(); }, marcar(id) { marcado = id; pedir(); }, fim() { viva = false; ro.disconnect(); cancelAnimationFrame(quadro); }, conta: () => ({ blocos: blocos.length, misturado: grupos.some((g, i) => i && g.col < grupos[i - 1].col + grupos[i - 1].larg), grupos: grupos.length, aBordo: alturas.filter(a => a > .5).length }) };
 };

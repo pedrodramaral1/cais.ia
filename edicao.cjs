@@ -37,7 +37,7 @@ function confere(lado, e) {
     ok('linha: fato repetido', new Set(e.linha.map(x => x.t)).size === e.linha.length);
   } catch (x) { er.push('faltou campo: ' + x.message); }
   // o que nunca pode sair num site aberto, em qualquer texto da edição
-  const ve = (v, k) => { if (typeof v === 'string') { if (/[<>\u2014\u0000-\u001f\u200b-\u200f\u202a-\u202e]|\p{Extended_Pictographic}/u.test(v)) er.push(`${k}: tem sinal proibido (travessão longo, <, >, emoji ou invisível): ${v.slice(0, 60)}`); if (!/^https:/.test(v) && /pedro|ufpel|dropbox|ccaa|https?:|www\.|\S@\S/i.test(v)) er.push(`${k}: nome, dado pessoal ou link solto no texto: ${v.slice(0, 60)}`); } else if (v && typeof v === 'object') Object.entries(v).forEach(([a, b]) => ve(b, `${k}.${a}`)); }; ve(e, lado);
+  const ve = (v, k) => { if (typeof v === 'string') { if (/[<>\u2014\u0000-\u001f\u200b-\u200f\u202a-\u202e]|\p{Extended_Pictographic}/u.test(v)) er.push(`${k}: tem sinal proibido (travessão longo, <, >, emoji ou invisível): ${v.slice(0, 60)}`); if (/(?<![\p{L}])(tu|teus?|tuas?|contigo)(?![\p{L}])/iu.test(v)) er.push(`${k}: falar com você, nunca tu: ${v.slice(0, 60)}`); if (!/^https:/.test(v) && /pedro|ufpel|dropbox|ccaa|https?:|www\.|\S@\S/i.test(v)) er.push(`${k}: nome, dado pessoal ou link solto no texto: ${v.slice(0, 60)}`); } else if (v && typeof v === 'object') Object.entries(v).forEach(([a, b]) => ve(b, `${k}.${a}`)); }; ve(e, lado);
   return er;
 }
 function seg(m) { const [a, b] = m.split('-').map(Number); return b === 12 ? `${a + 1}-01` : `${a}-${String(b + 1).padStart(2, '0')}`; }

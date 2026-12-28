@@ -3,7 +3,7 @@ window.Mapa = (function () {
   'use strict';
   const RG = [-52.1, -32.1], D = {
     portos: { v: [-75, -7, 43, 43], ini: 0, l: [
-      ['Rio Grande', RG, 'O teu porto. Soja, tabaco, farelo e celulose. O arroz de Pelotas costuma sair por aqui. Fez 4% do que o Brasil exportou em 2025.'],
+      ['Rio Grande', RG, 'O seu porto. Soja, tabaco, farelo e celulose. O arroz de Pelotas costuma sair por aqui. Fez 4% do que o Brasil exportou em 2025.'],
       ['Santos', [-46.3, -24], 'O maior do país: 31% de tudo o que o Brasil exportou em 2025. Soja, café e açúcar.'],
       ['Paranaguá', [-48.5, -25.5], 'O grande do Paraná: 8% do valor. Soja, carne bovina, frango e açúcar.'],
       ['São Francisco do Sul', [-48.6, -26.2], 'Santa Catarina. Soja, frango e carnes.'],

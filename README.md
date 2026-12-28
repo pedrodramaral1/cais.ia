@@ -6,7 +6,7 @@ Um lugar para aprender e praticar comércio exterior: aulas curtas em etapas, fr
 Baixa a pasta e dá dois cliques em `index.html`. Não precisa instalar nada.
 
 ## O que fica guardado
-O Cais não guarda progresso de estudo. Produtos acompanhados, operações e a escolha de claro ou escuro ficam só no teu navegador.
+O Cais não guarda progresso de estudo. Produtos acompanhados, operações e a escolha de claro ou escuro ficam só no seu navegador.
 
 ## O que se atualiza
 - O botão Atualizar busca na hora dólar, euro, Selic e Focus no Banco Central, comércio no Comex Stat e manchetes da Agência Brasil e do Canal Rural.
