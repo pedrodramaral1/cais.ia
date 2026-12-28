@@ -2,14 +2,14 @@
 window.TelaVenko = function (K) {
   'use strict';
   const { $, $$, f, ico, esc, tela, item, tabela, data, dia, opcoes, dolar, D } = K, V = window.Venko, M = window.VenkoMais, R = window.Rotas, N = window.NCM, TEM = 'speechSynthesis' in window;
-  const PARTES = { trabalho: 'O trabalho', produtos: 'Produtos', venda: 'A venda', rotas: 'Rotas do navio', mesa: 'Treinar na mesa' }, ABAS = { mercado: 'Mercado', pessoa: 'Pessoa', venda: 'Venda', rota: 'Rota', lembrar: 'Lembrar' }, LINGUA = { mexico: 'es-MX', peru: 'es-MX', costarica: 'es-MX', senegal: 'fr-FR' }, SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const PARTES = { trabalho: 'O trabalho', produtos: 'Produtos', venda: 'A venda', rotas: 'Rotas do navio', mesa: 'Treinar na mesa' }, ABAS = { cultura: 'Cultura', pessoa: 'Pessoa', mercado: 'Mercado', venda: 'Venda', lembrar: 'Lembrar' }, NIVEL = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, CU = window.VenkoCultura, LINGUA = { mexico: 'es-MX', peru: 'es-MX', costarica: 'es-MX', senegal: 'fr-FR' }, SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   for (const k in M) V.paises[k].folga = M[k].folga;
   const vendas = () => D().vk || window.VenkoVendas, meses = () => { const a = vendas().ate; return `janeiro a ${['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+a.slice(5)]} de ${a.slice(0, 4)}`; };
   const vendeu = (cap, cx) => (vendas().l[cap] || []).find(x => x[0] === cx), dol = m => (m >= 1000 ? `US$ ${f(m / 1000, 1)} bilhões` : `US$ ${f(m, m < 10 ? 1 : 0)} milhões`), ton = t => (t >= 1000 ? `${f(t / 1000, 1)} milhões de toneladas` : `${f(t, 0)} mil toneladas`);
   const link = ([n, u]) => `<div class="ft"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a><small>${esc(window.Selo(u))}</small></div>`, fontes = l => `<section class="fts"><h3>Fontes</h3>${[...new Map(l.map(x => [x[1], x])).values()].map(link).join('')}</section>`;
   const falar = (t, l = 'en-US') => (TEM ? `<button class="pil" data-e="fala" data-l="${l}" data-fala="${esc(t)}">${ico('som')}Ouvir</button>` : ''), linhas = l => `<dl class="modo">${l.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
   const pronto = l => `<ul class="ponto">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  let id = 'trabalho', aba = 'mercado', ordem = '', listaY = 0, prodPais = '', conta = null, relogioT = 0;
+  let id = 'trabalho', aba = 'cultura', nivel = 'facil', ordem = '', listaY = 0, prodPais = '', conta = null, relogioT = 0;
 
   /* ---------- a lista, com o relógio de cada país ---------- */
   // quem está aberto vem primeiro, do horário mais perto do teu ao mais longe; depois os fechados, por quem abre antes
@@ -29,38 +29,40 @@ window.TelaVenko = function (K) {
   function responde(k, i, b) { const c = V.paises[k].cena; if (+i === c[3]) b.classList.add('boa'); opcoes(b, c[3], c[4]); $('.volta-r', b.closest('.bloco')).insertAdjacentHTML('beforeend', `<p class="serve"><b>O que ele quis dizer</b>${esc(c[1])}</p><div class="acoes">${falar(c[2][c[3]])}${id === 'mesa' ? '<button class="pil cheia" data-e="vkoutra">Outro comprador</button>' : ''}</div>`); }
 
   /* ---------- país ---------- */
-  const velha = () => { const d = Math.floor((new Date(dia()) - new Date(V.em)) / 864e5); return `Lido em ${data(V.em)}${d > 30 ? `, há ${d} dias. Confere antes de cotar` : ''}`; };
+  // sem data na tela; só avisa quando a regra ficou velha a ponto de poder ter mudado
+  const velha = () => ((new Date(dia()) - new Date(V.em)) / 864e5 > 30 ? '<p class="fraca">Esta regra pode ter mudado. Confere antes de cotar.</p>' : '');
   function compra(k) {
     const p = V.paises[k], c0 = p.compras.find(x => x[0] === prodPais) || p.compras[0], n = M[k].regra[c0[0]], c = n ? [c0[0], c0[1], ...n] : c0, v = vendeu(c[0], p.cx);
     return `<div class="filtros" role="group" aria-label="Produto">${p.compras.map(x => `<button class="pil" data-e="vkprod:${k}:${x[0]}" aria-pressed="${x === c0}">${esc(V.CAP[x[0]])}</button>`).join('')}</div>
-      <p>${v ? `O Brasil vendeu <b>${dol(v[1])}</b>, ${ton(v[2])}, de ${meses()}.` : `Quase nada vendido de ${meses()}.`}</p><p class="serve"><b>Pergunta primeiro</b>${esc(c[1])}</p>${c[2] ? `<div class="cuida"><p><b>Regra para entrar</b>${esc(c[2])}</p><p class="fraca">${velha()}.</p></div><div class="fts um">${link(c[3])}</div>` : '<p class="fraca">Não pesquisei regra de entrada deste produto. Pergunta ao importador o que ele precisa receber.</p>'}`;
+      <p>${v ? `O Brasil vendeu <b>${dol(v[1])}</b>, ${ton(v[2])}, de ${meses()}.` : `Quase nada vendido de ${meses()}.`}</p><p class="serve"><b>Pergunta primeiro</b>${esc(c[1])}</p>${c[2] ? `<div class="cuida"><p><b>Regra para entrar</b>${esc(c[2])}</p>${velha()}</div><div class="fts um">${link(c[3])}</div>` : '<p class="fraca">Não pesquisei regra de entrada deste produto. Pergunta ao importador o que ele precisa receber.</p>'}`;
   }
   // cinco partes por país; a parte aberta continua a mesma quando troca de país, para comparar um com o outro
+  const perguntas = k => { const l = nivel === 'medio' ? M[k].lembrar : CU[k][nivel]; return `<div class="partes niveis" role="group" aria-label="Nível">${Object.entries(NIVEL).map(([n, t]) => `<button data-e="vknivel:${k}:${n}" aria-pressed="${n === nivel}">${t}</button>`).join('')}</div>${l.map(([q, a]) => `<details class="lemb"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}`; };
   const CADA = {
+    cultura: (k, p, m) => `<p>${esc(m.logica)}</p><div class="ideias">${CU[k].ideias.map(([t, q, n]) => `<article class="cartao"><h3>${esc(t)}</h3><p>${esc(q)}</p><p class="ti"><b>Na negociação</b>${esc(n)}</p></article>`).join('')}</div>${fontes(CU[k].f)}<p class="fraca nota">Costume é tendência do lugar, não regra sobre cada pessoa.</p>`,
     mercado(k, p, m) {
       const l = p.compras.map(c => [c[0], vendeu(c[0], p.cx)]).filter(x => x[1]).sort((a, b) => b[1][1] - a[1][1]), mx = l[0]?.[1][1];
       return `${linhas(m.mercado)}<h3>O que compra do Brasil</h3>${l.map(([c, v]) => `<div class="comp"><span>${esc(V.CAP[c])}</span><div><i style="width:${Math.max(1, v[1] / mx * 100)}%"></i></div><span class="val">${dol(v[1])}</span></div>`).join('')}<p class="fraca nota">Exportação do Brasil, ${meses()}.</p><h3>Antes de marcar uma ligação</h3>${linhas(m.fatos)}${fontes([...m.fm, ...(p.compras[0][3] && !m.fm.length ? [p.compras[0][3]] : []), ...m.fv.filter(x => /feriado|ramad|festas/i.test(x[0])), COMEX])}`;
     },
     pessoa(k, p, m) {
       const g = LINGUA[k] || 'en-US';
-      return `<h3>A lógica por trás</h3><p>${esc(m.logica)}</p><h3>Como se negocia</h3>${linhas(p.jeito)}<h3>Como cumprimentar</h3><p class="en">${esc(m.oi[0])}</p><p>${esc(m.oi[1])}</p>
+      return `<h3>Como se negocia</h3>${linhas(p.jeito)}<h3>Como cumprimentar</h3><p class="en">${esc(m.oi[0])}</p><p>${esc(m.oi[1])}</p>
         <h3>A primeira mensagem</h3><p class="en msg" lang="${g}">${esc(m.msg[0])}</p><div class="acoes">${falar(m.msg[0], g)}</div><p class="fraca nota">${esc(m.msg[1])}</p>
         <h3>O que ouves e o que responder</h3><ul class="falas">${m.conversa.map(([a, b, c]) => `<li><p class="en" lang="${g}">${esc(a)}</p><p>${esc(b)}</p><p class="serve"><b>Responde</b><span lang="${g}">${esc(c)}</span></p><div class="acoes">${falar(c.replace(/\s*\([^)]*\)/g, ''), g)}</div></li>`).join('')}</ul>
         <div class="erro"><b>${ico('x')}O erro que custa caro</b><p>${esc(p.erro)}</p></div><h3>O que evitar</h3>${pronto(m.nunca)}${fontes([...p.f.filter(x => !/paga|pagamento/i.test(x[0])), ...m.fc])}<p class="fraca nota">Costume é tendência do lugar, não regra sobre cada pessoa. As falas são exemplos.</p>`;
     },
     venda: (k, p, m) => `<h3>Regra de cada produto</h3><div id="compra">${compra(k)}</div><h3>O que perguntar</h3>${pronto(m.perguntas)}<h3>Da regra ao embarque</h3><ol class="vend">${m.passos.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>
         <h3>Como tu recebes</h3><p>${esc(m.paga || p.paga)}</p><div class="erro"><b>${ico('x')}${esc(m.risco[0])}</b><p>${esc(m.risco[1])}</p></div><h3>O que ainda não está confirmado</h3>${pronto(m.duvida)}${fontes([...p.f.filter(x => /paga/i.test(x[0])), ...m.fv, ...(k === 'eua' ? [window.Novidades.itens.eua.f] : [])])}`,
-    rota(k) { const r = R.paises[k]; return `<div id="rota"></div><h3>${esc(r.q)}</h3>${r.a.map(x => `<p>${esc(x)}</p>`).join('')}${r.f ? fontes([r.f]) : ''}${MEDIDA}`; },
-    lembrar: (k, p, m) => `<p class="frase">Responde em voz alta. Só depois toca para conferir.</p>${m.lembrar.map(([q, a]) => `<details class="lemb"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<h3>Na mesa</h3>${cena(k)}`,
+    lembrar: (k, p, m) => `<p class="frase">Responde em voz alta. Só depois toca para conferir.</p><div id="pergs">${perguntas(k)}</div><h3>Na mesa</h3>${cena(k)}`,
   };
   const COMEX = ['Exportação por país, Comex Stat', 'https://comexstat.mdic.gov.br/pt/geral'], MEDIDA = `<p class="fraca nota">Distância medida neste mapa, de porto a porto, com erro de até 3%. Dias a ${R.NOS} nós, sem contar paradas: com escala e troca de navio, leva mais.</p>`;
   function pais(k) {
     const p = V.paises[k], m = M[k]; if (!p.compras.some(x => x[0] === prodPais)) prodPais = p.compras[0][0]; const pausa = p.pausa && dia() <= p.pausa[0] ? p.pausa : null;
-    return `<div class="vkpais"><div id="agora"></div><p class="regra">${esc(p.regra)}</p></div>${pausa ? `<p class="pausa">${esc(pausa[1])}</p>` : ''}<div class="seg abas" role="group" aria-label="Partes de ${esc(p.n)}">${Object.entries(ABAS).map(([a, n]) => `<button data-ir="venko/${k}/${a}" aria-pressed="${a === aba}">${n}</button>`).join('')}</div><div class="aba">${CADA[aba](k, p, m)}</div>`;
+    const r = R.paises[k]; return `<div class="vktopo"><div id="rota"></div><div class="vkpais"><div id="agora"></div><p class="regra">${esc(p.regra)}</p><p class="lado"><b>Para que lado o navio vai</b>${esc(CU[k].lado)}</p><div><details class="lemb"><summary>${esc(r.q)}</summary>${r.a.map(x => `<p>${esc(x)}</p>`).join('')}</details>${r.f ? link(r.f) : ''}</div></div></div>${pausa ? `<p class="pausa">${esc(pausa[1])}</p>` : ''}<div class="seg abas" role="group" aria-label="Partes de ${esc(p.n)}">${Object.entries(ABAS).map(([a, n]) => `<button data-e="vkaba:${k}:${a}" aria-pressed="${a === aba}">${n}</button>`).join('')}</div><div class="aba">${CADA[aba](k, p, m)}</div>`;
   }
 
   /* ---------- rotas: todos os pontos no mundo e a distância de cada país ---------- */
-  const rotasTela = () => { const l = Object.keys(V.paises).map(k => [k, R.milhas(R.paises[k].r[0][2]), R.paises[k].r[0][1]]).sort((a, b) => a[1] - b[1]), mx = l.at(-1)[1]; return `<p class="frase">Toca em um ponto para saber o que ele muda no negócio.</p><div id="rota"></div><h3>${esc(R.todas.q)}</h3>${R.todas.a.map(x => `<p>${esc(x)}</p>`).join('')}<h3>De Rio Grande até lá</h3>${l.map(([k, m, porto]) => `<div class="comp"><span><button data-ir="venko/${k}/rota">${esc(V.paises[k].n)}</button><small>${esc(porto)}</small></span><div><i style="width:${m / mx * 100}%"></i></div><span class="val">${Math.round(R.dias(m))} dias</span></div>`).join('')}${MEDIDA}`; };
+  const rotasTela = () => { const l = Object.keys(V.paises).map(k => [k, R.milhas(R.paises[k].r[0][2]), R.paises[k].r[0][1]]).sort((a, b) => a[1] - b[1]), mx = l.at(-1)[1]; return `<p class="frase">Toca em um ponto para saber o que ele muda no negócio.</p><div id="rota"></div><h3>${esc(R.todas.q)}</h3>${R.todas.a.map(x => `<p>${esc(x)}</p>`).join('')}<h3>De Rio Grande até lá</h3>${l.map(([k, m, porto]) => `<div class="comp"><span><button data-ir="venko/${k}">${esc(V.paises[k].n)}</button><small>${esc(porto)}</small></span><div><i style="width:${m / mx * 100}%"></i></div><span class="val">${Math.round(R.dias(m))} dias</span></div>`).join('')}${MEDIDA}`; };
 
   /* ---------- produtos ---------- */
   function produto(k) {
@@ -95,6 +97,9 @@ window.TelaVenko = function (K) {
     return () => clearInterval(relogioT);
   }
   const A = {
+    // troca a parte sem redesenhar o mapa; se a pessoa já desceu, volta ao começo da parte
+    vkaba(k, a) { aba = a; history.replaceState(null, '', `#venko/${k}/${a}`); $$('.vkc .abas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === `vkaba:${k}:${a}`)); $('.vkc .aba').innerHTML = CADA[a](k, V.paises[k], M[k]); const t = $('#tela'), y = $('.vkc .aba').getBoundingClientRect().top - t.getBoundingClientRect().top - $('.vkc .abas').offsetHeight; if (y < 0) t.scrollTop += y; },
+    vknivel(k, n) { nivel = n; $('#pergs').innerHTML = perguntas(k); $('#pergs [aria-pressed=true]').focus({ preventScroll: true }); },
     vkcena: responde, vkoutra() { $('#mesa').innerHTML = cena(sorteia(), true); $('#tela').scrollTop = 0; }, vkprod(k, c) { prodPais = c; $('#compra').innerHTML = compra(k); $('#compra [aria-pressed=true]').focus(); },
     fala(b) { if (!TEM) return; const v = speechSynthesis, u = new SpeechSynthesisUtterance(b.dataset.fala), l = b.dataset.l || 'en-US', z = v.getVoices(), m = z.find(x => x.lang.replace('_', '-') === l) || z.find(x => x.lang.slice(0, 2) === l.slice(0, 2)); u.lang = l; u.rate = K.RAPIDO; if (m) u.voice = m; v.cancel(); v.speak(u); },
   };
@@ -107,11 +112,11 @@ window.TelaVenko = function (K) {
       abrir(k + '/pessoa'); ve('pessoa: ' + k, vis() && limpo() && $$('.falas li').length >= 2);
       abrir(k + '/venda'); ve('venda: ' + k, vis() && limpo() && $$('.vend li').length >= 5);
       for (const x of V.paises[k].compras) { A.vkprod(k, x[0]); ve(`compra ${k} ${x[0]}`, limpo() && !!vendeu(x[0], V.paises[k].cx)); }
-      abrir(k + '/rota'); ve('rota: ' + k, limpo() && $('#rota .rota').getAttribute('d').length > 20); $$('#rota button[data-r]').forEach((_, i) => { $(`#rota button[data-r="${i}"]`).click(); ve(`rota ${k} ${i}`, $(`#rota button[data-r="${i}"]`).getAttribute('aria-pressed') === 'true' && +$('.medida .num').textContent.replace(/\D/g, '') > 3000); }); const pt = $('#rota button[data-p]'); if (pt) { pt.click(); ve('ponto explica: ' + k, !!$('.ponto-txt h3') && limpo()); }
-      abrir(k + '/lembrar'); ve('lembrar: ' + k, $$('.lemb').length === 4); $(`.opc[data-e="vkcena:${k}:0"]`).click(); ve('resposta errada explica: ' + k, !!$('.cena .ruim') && !!$('.cena .boa') && !!$('.cena .serve'));
+      abrir(k + '/cultura'); ve('cultura: ' + k, vis() && limpo() && $$('.ideias .cartao').length === 4); { const antes = $('#rota'); A.vkaba(k, 'pessoa'); ve('trocar de parte não refaz o mapa: ' + k, $('#rota') === antes && !!$('.falas')); } $('#rota [data-m="globo"]').click(); ve('globo: ' + k, !!$('#rota canvas') && $('#rota canvas').height > 100); $('#rota [data-m="mapa"]').click(); ve('rota: ' + k, limpo() && $('#rota .rota').getAttribute('d').length > 20); $$('#rota button[data-r]').forEach((_, i) => { $(`#rota button[data-r="${i}"]`).click(); ve(`rota ${k} ${i}`, $(`#rota button[data-r="${i}"]`).getAttribute('aria-pressed') === 'true' && +$('.medida .num').textContent.replace(/\D/g, '') > 3000); }); const pt = $('#rota button[data-p]'); if (pt) { pt.click(); ve('ponto explica: ' + k, !!$('.ponto-txt h3') && limpo()); }
+      abrir(k + '/lembrar'); for (const n in NIVEL) { A.vknivel(k, n); ve(`lembrar ${n}: ${k}`, $$('#pergs .lemb').length === 4 && limpo()); } nivel = 'facil'; $(`.opc[data-e="vkcena:${k}:0"]`).click(); ve('resposta errada explica: ' + k, !!$('.cena .ruim') && !!$('.cena .boa') && !!$('.cena .serve'));
     }
     abrir('rotas'); for (const n in R.pontos) { $(`#rota button[data-p="${n}"]`).click(); ve('ponto: ' + n, $('.ponto-txt h3').textContent === R.pontos[n].n); }
-    { const [x, y] = fila(); ve('abertos primeiro', $$('#vkp .vki').length === 12 && $$('#vkp .vki').every((e, i) => e.dataset.ir === 'venko/' + [...x, ...y][i][0])); } aba = 'mercado';
+    { const [x, y] = fila(); ve('abertos primeiro', $$('#vkp .vki').length === 12 && $$('#vkp .vki').every((e, i) => e.dataset.ir === 'venko/' + [...x, ...y][i][0])); } aba = 'cultura';
     abrir('mesa'); for (let i = 0; i < 5; i++) { const o = $('.cena .en').textContent; $('.opc').click(); $('[data-e="vkoutra"]').click(); ve('a mesa troca o comprador', $('.cena .en').textContent !== o); }
     abrir('venda'); escreve('margem', '0'); ve('margem zero', !/NaN|Infinity/.test($('#tonr').innerText)); escreve('dolar', ''); ve('campo vazio', !/NaN|Infinity/.test($('#tonr').innerText)); conta = null; clearInterval(relogioT);
   }

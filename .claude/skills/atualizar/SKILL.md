@@ -28,7 +28,7 @@ Item que mudou: procurar o valor antigo em todos os arquivos (`grep`) e corrigir
 - regra de entrada de cada país: `venko.js`, terceiro item de cada linha em `compras`. Reler todas e só então mudar `em`. `pausa` (Ramadã) precisa do ano novo
 - mercado, regra e feriado de cada país: `venko-mais.js` (`folga` precisa do ano novo)
 - situação de Suez, Ormuz e Panamá: `h` de cada ponto em `rotas.js`. Reler as três e só então mudar `em`
-- edição do dia e linha do tempo: `panorama.js`. Regravar `br` e `mundo` no formato que já está lá (principal, até 4 fatos com o que muda no trabalho e a frase em inglês, 6 números com o valor anterior, tema do dia, o que vem, conceito, 2 perguntas) e pôr no começo de `linha` os fatos novos que mudaram preço, juro, tarifa, rota ou moeda. `graf`: fechar o mês que terminou e abrir o novo. Fato que não foi confirmado fica fora. Tema por dia da semana: segunda juros e inflação, terça impostos, quarta crescimento, quinta comércio, sexta regiões, sábado emprego e crédito, domingo resumo. Política sem tomar partido; nunca recomendar investimento
+- edição do dia e linha do tempo: uma tarefa diária grava no site. Só fazer à mão se a data em `edicoes/` do site estiver velha, seguindo `edicoes/COMO.md`
 - texto da aula: `materias-*.js`; caso e modelo de caderno: `casos.js`; fonte: `trechos.js`
 
 Item conferido sem mudança: só `em` recebe a data de hoje. Não conferido: `em` fica como está e o motivo vai para `falta`. Nunca pôr a data de hoje no que não foi conferido.

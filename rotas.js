@@ -57,9 +57,30 @@ window.Rotas = (() => {
     return r;
   }
 
+  /* globo: a Terra redonda, com o lado escondido do caminho em traço fraco. Abre fazendo a viagem uma vez; depois gira com o dedo */
+  let terra = null;
+  function globo(cv, r) {
+    terra ||= window.Contornos.mundo.split('M').filter(Boolean).map(s => s.replace('Z', '').split('L').map(p => { const [a, b] = p.split(' ').map(Number); return [a, -b]; }));
+    const cs = getComputedStyle(document.documentElement), cor = n => cs.getPropertyValue(n).trim(), L = cv.clientWidth || 300, H = Math.min(L, 460), dpr = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d'), pts = fino(r[2]), R0 = H / 2 - 14, cx = L / 2, cy = H / 2; cv.width = L * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; c.scale(dpr, dpr);
+    const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, fim = pts.at(-1); let lon = RG[0], lat = -15, k = quieto ? 1 : 0, t0 = 0, solto = quieto;
+    const ver = ([x, y]) => { const a = (x - lon) * g, b = y * g, p = lat * g, z = Math.sin(p) * Math.sin(b) + Math.cos(p) * Math.cos(b) * Math.cos(a); return [cx + R0 * Math.cos(b) * Math.sin(a), cy - R0 * (Math.cos(p) * Math.sin(b) - Math.sin(p) * Math.cos(b) * Math.cos(a)), z]; };
+    const linha = (l, frente) => { c.beginPath(); let v = false; for (const q of l) { const [x, y, z] = ver(q), ok = frente ? z > 0 : z <= 0; if (ok) { if (v) c.lineTo(x, y); else c.moveTo(x, y); } v = ok; } c.stroke(); };
+    const nome = (t, q, forte) => { const [x, y, z] = ver(q); if (z < .05) return; c.fillStyle = cor(forte ? '--luz' : '--caminho'); c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.font = '600 14px Texto,sans-serif'; const w = c.measureText(t).width / 2, X = Math.min(L - w - 6, Math.max(w + 6, x)); c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = cor('--sup'); c.strokeText(t, X, y - 13); c.fillStyle = cor('--tinta'); c.fillText(t, X, y - 13); };
+    function pinta() {
+      c.clearRect(0, 0, L, H); c.fillStyle = cor('--fundo'); c.beginPath(); c.arc(cx, cy, R0, 0, 7); c.fill(); c.strokeStyle = cor('--borda'); c.lineWidth = 1.5; c.stroke();
+      c.lineWidth = 1; c.strokeStyle = cor('--fio'); for (let x = -180; x < 180; x += 30) linha(Array.from({ length: 33 }, (_, i) => [x, -80 + i * 5]), true); for (let y = -60; y <= 60; y += 30) linha(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, y]), true);
+      c.strokeStyle = cor('--terra'); for (const l of terra) linha([...l, l[0]], true);
+      const n = Math.max(2, Math.round(pts.length * k)), feito = pts.slice(0, n); c.lineCap = 'round'; c.strokeStyle = cor('--luz'); c.globalAlpha = .28; c.lineWidth = 2; c.setLineDash([2, 6]); linha(pts, false); linha(pts, true); c.setLineDash([]); c.globalAlpha = 1; c.lineWidth = 3; linha(feito, true);
+      nome('Rio Grande', RG); nome(r[1], fim, true); if (k > 0 && k < 1) { const [x, y] = ver(feito.at(-1)); c.fillStyle = cor('--tinta'); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
+    }
+    const vai = t => { if (!cv.isConnected || solto) return; t0 ||= t; k = Math.min(1, (t - t0) / 7000); const q = pts[Math.min(pts.length - 1, Math.floor(k * (pts.length - 1)))]; lon += (q[0] - lon) * .06; lat += (Math.max(-35, Math.min(30, q[1])) * .7 - lat) * .06; pinta(); if (k < 1) requestAnimationFrame(vai); };
+    if (quieto) { lon = (RG[0] + fim[0]) / 2; pinta(); } else { pinta(); requestAnimationFrame(vai); }
+    let de = null; cv.onpointerdown = e => { solto = true; k = 1; de = [e.clientX, e.clientY, lon, lat]; cv.setPointerCapture(e.pointerId); pinta(); }; cv.onpointermove = e => { if (!de) return; lon = de[2] - (e.clientX - de[0]) / R0 * 57; if (e.pointerType === 'mouse') lat = Math.max(-80, Math.min(80, de[3] + (e.clientY - de[1]) / R0 * 57)); pinta(); }; cv.onpointerup = cv.onpointercancel = () => { de = null; };
+  }
+
   /* mapa de tocar. k = país, ou nada para o mundo todo com todos os pontos */
   function mapa(el, k, f, fonte) {
-    const P = paises[k], C = window.Contornos, rs = P ? P.r : []; let ri = 0, pi = P ? '' : 'cabo';
+    const P = paises[k], C = window.Contornos, rs = P ? P.r : []; let ri = 0, pi = P ? '' : 'cabo', modo = 'mapa';
     const mil = m => f(Math.round(m / 100) * 100, 0), largo = () => el.clientWidth >= 560;
     function janela() {
       if (!P) return [-125, -63, 270, 128];
@@ -69,15 +90,16 @@ window.Rotas = (() => {
       const [x, y, w, h] = janela(), z = w / Math.max(el.clientWidth, 280), nomes = P ? [...new Set(rs.flatMap(r => r[3]))] : Object.keys(pontos), usa = P ? rs[ri][3] : nomes, d = r => 'M' + fino(r[2]).map(a => `${a[0].toFixed(1)},${(-a[1]).toFixed(1)}`).join('L');
       const txt = (n, px, py, l, c = '') => { const lado = px + n.length * 6 * z > x + w ? 'end' : px - n.length * 4 * z < x ? 'start' : 'middle'; return `<text class="${c}" x="${px}" y="${py + (l === 'norte' ? -13 : 23) * z}" font-size="${13 * z}" stroke-width="${3.5 * z}" text-anchor="${lado}">${n}</text>`; };
       const fins = [...new Map(rs.map((r, i) => [r[1] + (r[2].at(-1)[0] < -180 ? 'o' : ''), [r, i]])).values()].filter(([r]) => largo() || r[1] === rs[ri][1]), chega = r => r[1] === rs[ri][1] && r[2].at(-1)[0] === rs[ri][2].at(-1)[0], m = P ? milhas(rs[ri][2]) : 0;
-      el.innerHTML = `<div class="mapa rtm">${rs.length > 1 ? `<div class="filtros" role="group" aria-label="Caminho">${rs.map((r, i) => `<button class="pil" data-r="${i}" aria-pressed="${i === ri}">${r[0]}</button>`).join('')}</div>` : ''}
-        <svg viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${P ? `Caminho do navio de Rio Grande até ${rs[ri][1]}. ${rs[ri][0]}` : 'Mapa dos canais e estreitos'}"><g>${[-360, 0].map(t => (x < t + 180 && x + w > t - 180 ? `<g transform="translate(${t})"><path class="terra" d="${C.mundo}"/><path class="br" d="${C.brasil}"/></g>` : '')).join('')}</g>${rs.map((r, i) => (i !== ri && largo() ? `<path class="outra" d="${d(r)}"/>` : '')).join('')}${P ? `<path class="rota" d="${d(rs[ri])}"/>` : ''}
+      el.innerHTML = `<div class="mapa rtm">${modo === 'globo' ? `<canvas role="img" aria-label="Globo com o caminho de Rio Grande até ${rs[ri][1]}. Arrasta para girar"></canvas>` : `<svg viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${P ? `Caminho do navio de Rio Grande até ${rs[ri][1]}. ${rs[ri][0]}` : 'Mapa dos canais e estreitos'}"><g>${[-360, 0].map(t => (x < t + 180 && x + w > t - 180 ? `<g transform="translate(${t})"><path class="terra" d="${C.mundo}"/><path class="br" d="${C.brasil}"/></g>` : '')).join('')}</g>${rs.map((r, i) => (i !== ri && largo() ? `<path class="outra" d="${d(r)}"/>` : '')).join('')}${P ? `<path class="rota" d="${d(rs[ri])}"/>` : ''}
         <circle class="casa" cx="${RG[0]}" cy="${-RG[1]}" r="${4.5 * z}"/>${txt('Rio Grande', RG[0], -RG[1], 'sul')}${fins.map(([r]) => { const e = r[2].at(-1); return `<circle class="${chega(r) ? 'alvo' : 'casa'}" cx="${e[0]}" cy="${-e[1]}" r="${5 * z}"/>${largo() || chega(r) ? txt(r[1], e[0], -e[1], 'norte', chega(r) ? 'forte' : '') : ''}`; }).join('')}
-        ${nomes.filter(n => largo() || usa.includes(n)).map(n => { const o = pontos[n]; return `<g data-p="${n}" class="${n === pi ? 'on' : ''}"><circle class="toque" cx="${o.p[0]}" cy="${-o.p[1]}" r="${20 * z}"/><circle class="pino" cx="${o.p[0]}" cy="${-o.p[1]}" r="${5.5 * z}"/>${largo() && (n === pi || usa.includes(n)) ? txt(o.n.replace(/^(Canal|Estreito|Cabo) d[aoe] /, ''), o.p[0], -o.p[1], o.l) : ''}</g>`; }).join('')}</svg>
+        ${nomes.filter(n => largo() || usa.includes(n)).map(n => { const o = pontos[n]; return `<g data-p="${n}" class="${n === pi ? 'on' : ''}"><circle class="toque" cx="${o.p[0]}" cy="${-o.p[1]}" r="${20 * z}"/><circle class="pino" cx="${o.p[0]}" cy="${-o.p[1]}" r="${5.5 * z}"/>${largo() && (n === pi || usa.includes(n)) ? txt(o.n.replace(/^(Canal|Estreito|Cabo) d[aoe] /, ''), o.p[0], -o.p[1], o.l) : ''}</g>`; }).join('')}</svg>`}
+        <div class="barra-m">${rs.length > 1 ? `<div class="filtros corre" role="group" aria-label="Caminho">${rs.map((r, i) => `<button class="pil" data-r="${i}" aria-pressed="${i === ri}">${r[0]}</button>`).join('')}</div>` : '<span></span>'}${P ? `<div class="modo-m" role="group" aria-label="Ver em">${[['mapa', 'Mapa'], ['globo', 'Globo']].map(([m, n]) => `<button data-m="${m}" aria-pressed="${m === modo}">${n}</button>`).join('')}</div>` : ''}</div>
         ${P ? `<div class="medida"><b class="num">${mil(m)}</b><span>milhas náuticas, ou ${mil(m * 1.852)} km. Cerca de <b>${Math.round(dias(m))} dias</b> de mar sem parar.<small>${rs[ri][4]}</small></span></div>` : ''}
-        ${nomes.length ? `<div class="filtros pts" role="group" aria-label="Pontos do caminho">${nomes.map(n => `<button class="pil" data-p="${n}" aria-pressed="${n === pi}">${pontos[n].n}</button>`).join('')}</div>` : ''}<div class="ponto-txt" aria-live="polite">${pi ? ficha(pi) : ''}</div></div>`;
+        ${(P ? usa : nomes).length ? `<div class="filtros pts ${P ? 'corre' : ''}" role="group" aria-label="Pontos do caminho">${(P ? usa : nomes).map(n => `<button class="pil" data-p="${n}" aria-pressed="${n === pi}">${pontos[n].n}</button>`).join('')}</div>` : ''}<div class="ponto-txt" aria-live="polite">${pi ? ficha(pi) : ''}</div></div>`;
+      if (modo === 'globo') globo(el.querySelector('canvas'), rs[ri]);
     }
-    const ficha = n => { const o = pontos[n]; return `<h3>${o.n}</h3><p>${o.o}</p><p class="serve"><b>No teu negócio</b>${o.m}</p>${o.h ? `<div class="cuida"><p><b>Agora</b>${o.h}</p><p class="fraca">Lido em ${em.split('-').reverse().join('/')}.</p></div>` : ''}${o.f ? `<div class="fts um">${fonte(o.f)}</div>` : ''}`; };
-    el.onclick = e => { const b = e.target.closest('[data-r],[data-p]'); if (!b) return; const tecla = b.tagName === 'BUTTON', r = b.dataset.r, p = b.dataset.p; if (r != null) { ri = +r; if (pi && !rs[ri][3].includes(pi)) pi = ''; } else pi = P && pi === p ? '' : p; pinta(); if (tecla) el.querySelector(`button[data-${r != null ? 'r' : 'p'}="${r ?? p}"]`)?.focus({ preventScroll: true }); };
+    const ficha = n => { const o = pontos[n]; return `<h3>${o.n}</h3><p>${o.o}</p><p class="serve"><b>No teu negócio</b>${o.m}</p>${o.h ? `<div class="cuida"><p><b>Agora</b>${o.h}</p></div>` : ''}${o.f ? `<div class="fts um">${fonte(o.f)}</div>` : ''}`; };
+    el.onclick = e => { const m = e.target.closest('[data-m]'); if (m) { modo = m.dataset.m; pinta(); el.querySelector(`[data-m="${modo}"]`).focus({ preventScroll: true }); return; } const b = e.target.closest('[data-r],[data-p]'); if (!b) return; const tecla = b.tagName === 'BUTTON', r = b.dataset.r, p = b.dataset.p; if (r != null) { ri = +r; if (pi && !rs[ri][3].includes(pi)) pi = ''; } else pi = P && pi === p ? '' : p; pinta(); if (tecla) el.querySelector(`button[data-${r != null ? 'r' : 'p'}="${r ?? p}"]`)?.focus({ preventScroll: true }); };
     pinta();
   }
   return { em, NOS, RG, pontos, paises, todas, milhas, dias, fino, mapa };

@@ -1,0 +1,41 @@
+# Publica a edição diária de Notícias. A tarefa manda só edicoes/nova-<lado>.json num ramo; aqui o conferente do main decide se entra.
+name: Edição de Notícias
+on:
+  push:
+    branches: ['claude/edicao-br-*', 'claude/edicao-mundo-*']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: edicao
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RAMO: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Conferir e gravar
+        run: |
+          case "$RAMO" in claude/edicao-br-*) LADO=br;; claude/edicao-mundo-*) LADO=mundo;; *) exit 1;; esac
+          echo "LADO=$LADO" >> "$GITHUB_ENV"
+          git fetch -q origin "refs/heads/$RAMO"
+          git show "FETCH_HEAD:edicoes/nova-$LADO.json" > "$RUNNER_TEMP/nova.json"
+          node edicao.cjs "$LADO" "$RUNNER_TEMP/nova.json" --rede
+      - name: Publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "edicoes/$LADO.js"
+          git diff --cached --quiet && { echo "Nada mudou"; exit 0; }
+          git commit -q -m "Edição de Notícias: $LADO"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          git push -q origin --delete "$RAMO" || true
