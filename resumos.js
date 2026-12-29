@@ -143,7 +143,7 @@ window.Resumo = {
     ['Até o FOB', 'Some embalagem de exportação, frete até o porto, despachante, taxas do terminal e comissão do agente. Depois inclua a margem.'],
     ['Margem por dentro', 'Se o custo é R$ 90 e quer 10% sobre o preço, divida 90 por 0,90 e chega a R$ 100. Somar 10% ao custo daria R$ 99, e a margem ficaria menor.'],
     ['Do FOB ao CIF', 'FOB mais frete internacional dá o CFR. CFR mais seguro dá o CIF.'],
-    ['Conversão', 'O preço em dólar é o custo em reais dividido pela taxa. Use a taxa que espera receber no dia do pagamento, e não a do jornal.'],
+    ['Conversão', 'O preço em dólar é o custo em reais dividido pela taxa. Use a taxa que você espera receber no dia do pagamento, e não a do jornal.'],
     ['Preço de custo e preço de mercado', 'O custo mostra o mínimo aceitável. O mercado mostra o máximo possível. Se o mínimo passar do máximo, aquele país não serve agora.'],
   ],
   'cam-contrato': [

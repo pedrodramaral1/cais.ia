@@ -1,5 +1,5 @@
-// Quem abre pela primeira vez vê o modo escuro, mesmo com o aparelho no claro. A escolha da pessoa vale depois.
+// Quem abre pela primeira vez vê o modo claro, mesmo com o aparelho no escuro. A escolha da pessoa vale depois.
 const s = require('fs').readFileSync(__dirname + '/index.html', 'utf8').match(/window\.Tela = function[^\n]*/)[0]; let ok = 0, ruim = 0;
 const abre = (salvo, claroNoAparelho) => { const m = salvo ? { 'cais-tela': salvo } : {}, c = new Set(), w = {}; new Function('window', 'localStorage', 'matchMedia', 'document', s)(w, { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }, () => ({ matches: claroNoAparelho }), { documentElement: { classList: { toggle: (n, v) => (v ? c.add(n) : c.delete(n)) } }, querySelector: () => ({}) }); w.Tela(); return c.has('claro') ? 'claro' : 'escuro'; };
-for (const [salvo, ap, quer] of [[null, true, 'escuro'], [null, false, 'escuro'], ['claro', false, 'claro'], ['escuro', true, 'escuro'], ['auto', true, 'claro'], ['auto', false, 'escuro']]) if (abre(salvo, ap) === quer) ok++; else { ruim++; console.log('ERRADO', salvo, ap); }
+for (const [salvo, ap, quer] of [[null, true, 'claro'], [null, false, 'claro'], ['claro', false, 'claro'], ['escuro', true, 'escuro'], ['auto', true, 'claro'], ['auto', false, 'escuro']]) if (abre(salvo, ap) === quer) ok++; else { ruim++; console.log('ERRADO', salvo, ap); }
 console.log(`${ok} certos, ${ruim} errados`); process.exit(ruim ? 1 : 0);

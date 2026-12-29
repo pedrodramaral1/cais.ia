@@ -44,7 +44,7 @@ window.Rotas = (() => {
     alemanha: { r: [['Pela Mancha', 'Hamburgo', EUROPA, ['mancha'], 'Sobe o Atlântico e entra no Mar do Norte. Sem canal com pedágio.']],
       q: 'A carga vai direto para Hamburgo?', a: ['Nem sempre. Pode descer em Roterdã ou Antuérpia e seguir em navio menor, trem ou caminhão.', 'No conhecimento de embarque, o porto de descarga e o lugar de entrega são campos diferentes. Confira os dois.'] },
   };
-  const todas = { q: 'Como se escolhe a rota?', a: ['A menor distância é só o começo. A companhia de navegação junta quatro contas: milhas, pedágio, portos que enchem o navio e risco.', 'Você não escolhe o caminho. Escolhe o serviço, e pode perguntar três coisas: a carga é direta? Em que porto troca de navio? Que taxa extra existe hoje?', 'Contêiner segue linha com dia marcado e várias paradas. Navio de grão vai de um porto ao outro, e a rota se combina no contrato de frete.'] };
+  const todas = { q: 'Como se escolhe a rota?', a: ['A menor distância é só o começo. A companhia de navegação junta quatro contas: milhas, pedágio, portos que enchem o navio e risco.', 'Você não escolhe o caminho, e sim o serviço. Por isso, pode perguntar três coisas: a carga é direta? Em que porto troca de navio? Que taxa extra existe hoje?', 'Contêiner segue linha com dia marcado e várias paradas. Navio de grão vai de um porto ao outro, e a rota se combina no contrato de frete.'] };
 
   /* conta: milhas náuticas pelo arco da esfera; a longitude pode passar de -180 */
   const g = Math.PI / 180, arco = (a, b) => { const h = Math.sin((b[1] - a[1]) * g / 2) ** 2 + Math.cos(a[1] * g) * Math.cos(b[1] * g) * Math.sin((b[0] - a[0]) * g / 2) ** 2; return 2 * Math.asin(Math.min(1, Math.sqrt(h))); };

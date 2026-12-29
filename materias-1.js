@@ -149,7 +149,7 @@ window.Materias = [
    e: 'Um produto uruguaio que chega sem certificado de origem paga o imposto cheio. O acordo do Mercosul existe, mas é o certificado que comprova o direito ao desconto.',
    a: 'Deixar para pedir o certificado de origem depois do embarque. Ele tem prazo para ser emitido, e sem ele o desconto no imposto se perde.',
    p: 'Que documento garante o imposto menor previsto num acordo?', s: 'O certificado de origem. Ele é emitido no país de quem exporta, dentro do prazo do acordo.' },
- { id: 'log-exportar', t: 'Exportação passo a passo', r: 'Primeiro a empresa se habilita e encontra o cliente. Depois negocie, prepare a carga, declare a exportação, embarca e recebe o pagamento.',
+ { id: 'log-exportar', t: 'Exportação passo a passo', r: 'Primeiro a empresa se habilita e encontra o cliente. Depois negocia, prepara a carga, declara a exportação, embarca e recebe o pagamento.',
    x: ['A DU-E é a declaração de exportação. Ela é feita no Portal Único e usa os dados da nota fiscal eletrônica. Também passa por um canal, que define se a Receita vai conferir a carga.', 'O câmbio pode ser fechado antes ou depois do embarque. Existe também o ACC: o banco adianta em reais o valor de uma venda que ainda vai embarcar, com juros mais próximos dos cobrados no exterior.'],
    e: 'Uma exportadora de arroz fecha uma venda para o Peru em CFR. Ela reserva o navio, emite a nota e a DU-E, embarca em Rio Grande e apresenta o B/L ao banco para receber.',
    a: 'Prometer um prazo sem conferir as regras sanitárias do país de destino. O comprador conhece essas regras e imagina que você também conheça.',

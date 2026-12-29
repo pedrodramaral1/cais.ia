@@ -84,7 +84,7 @@ window.TelaVenko = function (K) {
 
   /* ---------- o trabalho ---------- */
   const trabalho = () => { const t = V.trabalho; return `<p class="frase">${esc(t.frase)}</p><h3>A empresa, pelo site dela</h3>${linhas(t.empresa)}<h3>O curso, na ordem da venda</h3><p>Uma parte por vez. Feche a tela e explique no caderno antes de passar para a próxima.</p><ol class="vend curso">${t.curso.map(([n, q, l]) => `<li><b>${esc(n)}</b><p>${esc(q)}</p>${l.map(x => item(x)).join('')}</li>`).join('')}</ol>
-      <h3>Está pronto quando consegue, sem olhar</h3>${pronto(t.pronto)}<h3>Quando a carga não passa pelo Brasil</h3><p>${esc(t.fora)}</p>${fontes([t.f.site, t.f.b2b, t.f.vaga])}<p class="fraca nota">Página de estudo, feita com o que é público. Não é da Venko nem fala por ela.</p>`; };
+      <h3>Você está pronto quando consegue, sem olhar</h3>${pronto(t.pronto)}<h3>Quando a carga não passa pelo Brasil</h3><p>${esc(t.fora)}</p>${fontes([t.f.site, t.f.b2b, t.f.vaga])}<p class="fraca nota">Página de estudo, feita com o que é público. Não é da Venko nem fala por ela.</p>`; };
   const mesa = k => `<p class="frase">Um comprador por vez. Leia, responda em voz alta e só depois toque.</p><div id="mesa">${cena(k, true)}</div>`;
   let ultimo = ''; const sorteia = () => { const l = Object.keys(V.paises).filter(k => k !== ultimo); return (ultimo = l[Math.floor(Math.random() * l.length)]); };
 
