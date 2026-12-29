@@ -127,15 +127,14 @@ window.Cena = function (cv, aoTocar, op) {
     const S = etapas.length, tudo = cw * COLS, passo = tudo / S, larg = passo * .86, max = Math.max(...etapas.map(e => e.length)), alto = Math.min(larg * (H > W * 1.1 ? .62 : .5), agua * .62 / max), topo = conves - max * alto; geo = { px, passo, topo: topo - 60, fundo: agua + 14, S };
     const caixa = (a, b, c, k, br) => { x.fillStyle = rgb(c, k); x.fillRect(a, b + 1, larg, alto - 2); x.fillStyle = 'rgba(0,0,0,.26)'; const n = Math.max(5, larg / 9 | 0); for (let j = 1; j < n; j++) x.fillRect(a + j * larg / n, b + 3, Math.max(1, larg / n * .32), alto - 6); x.fillStyle = `rgba(255,236,200,${br})`; x.fillRect(a, b + 1, larg, 1.4); };
     let n = 0; etapas.forEach((e, s) => {
-      const a = px + s * passo + (passo - larg) / 2, on = s === sel, calma = sel < 0, prox = e.findIndex(q => !q.on);
+      const a = px + s * passo + (passo - larg) / 2, on = s === (passa >= 0 ? passa : sel), calma = sel < 0 && passa < 0, prox = e.findIndex(q => !q.on);
       e.forEach((q, i) => {
         const k = n++, y = conves - (i + 1) * alto; if (q.on && alturas[k] < 1) alturas[k] = parado || alturas[k] > .996 ? 1 : alturas[k] + (1 - alturas[k]) * Math.min(1, dt * 3.4);
         if (!q.on || alturas[k] < 1) { x.strokeStyle = on ? 'rgba(246,242,234,.85)' : 'rgba(200,192,176,.42)'; x.lineWidth = 1; x.strokeRect(a + .5, y + 1.5, larg - 1, alto - 3); }
         if (q.on && dia && !on && !calma) { x.fillStyle = '#fff'; x.fillRect(a, y + 1, larg, alto - 2); } x.globalAlpha = dia && !on && !calma ? .42 : 1; if (q.on) caixa(a, y - (1 - alturas[k]) * (H * .3), COR.caminho, (calma || on ? .9 + acaso(k * 13) * .26 : dia ? .9 : .62), calma || on ? .6 : .25); x.globalAlpha = 1;
       });
-      const cy = conves - e.length * alto - 12; letra(on ? '700' : '500'); x.textAlign = 'center'; x.fillStyle = on ? (dia ? '#8a5a00' : '#ffc25a') : dia ? '#0f1419' : '#fff'; if (s === passa && op.rotulo) { const t = op.rotulo(s), w = x.measureText(t).width / 2; x.fillText(t, Math.min(W - w - 8, Math.max(w + 8, a + larg / 2)), cy); }
-      if (on) { x.fillStyle = dia ? '#8a5a00' : '#ffc25a'; x.fillRect(a, conves + 5, larg, 3); }
-      if (on && prox >= 0) {
+            if (on) { x.fillStyle = dia ? '#8a5a00' : '#ffc25a'; x.fillRect(a, conves + 5, larg, 3); }
+      if (s === sel && prox >= 0) {
         // o trole corre até a pilha escolhida; a carga balança e desce até quase encostar no lugar dela
         const alvo = a; if (trole === null || parado) { trole = alvo; carga = 1; } else { const d = alvo - trole; trole += d * Math.min(1, dt * 5); carga += ((Math.abs(d) < 3 ? 1 : 0) - carga) * Math.min(1, dt * 5); }
         const viga = topo - Math.max(34, alto * 2), lugar = conves - (e.length + 1) * alto - 8 - (1 - carga) * alto * .8, dx = parado ? 0 : Math.sin(t * 1.4) * 2.5 + (alvo - trole) * .06, q = trole - dx, m = trole + larg / 2;
@@ -144,6 +143,12 @@ window.Cena = function (cv, aoTocar, op) {
         luz(q + larg / 2, lugar + alto / 2, larg * .9, .3); caixa(q, lugar, [255, 194, 90], 1, .8); if (alto > 15) { letra('700'); x.fillStyle = '#000'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,194,90,.92)'; x.fillRect(q + larg / 2 - 11, lugar + 2, 22, alto - 4); x.fillStyle = '#000'; x.fillText(s + 1, q + larg / 2, lugar + alto / 2 + 1); x.textBaseline = 'alphabetic'; }
       }
     });
+    // o nome vem por último, em placa cheia: nenhum contêiner nem guindaste passa por cima dele
+    if (passa >= 0 && etapas[passa] && op.rotulo) {
+      const t = `${passa + 1}. ${op.rotulo(passa)}`; x.font = '600 17px Texto, sans-serif'; const w = x.measureText(t).width + 32, h = 40, meio = px + (passa + .5) * passo, e = Math.min(W - w - 8, Math.max(8, meio - w / 2)), y = Math.max(8, conves - etapas[passa].length * alto - h - 14);
+      x.fillStyle = dia ? '#0f1419' : '#f6f2ea'; x.beginPath(); x.roundRect(e, y, w, h, 12); x.moveTo(meio - 8, y + h - 1); x.lineTo(meio + 8, y + h - 1); x.lineTo(meio, y + h + 8); x.fill();
+      x.fillStyle = dia ? '#fff' : '#0f1419'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, e + w / 2, y + h / 2 + 1); x.textBaseline = 'alphabetic';
+    }
   }
   // qual pilha está debaixo do dedo. Na pilha inteira, para não exigir mira
   function achar(mx, my) {
