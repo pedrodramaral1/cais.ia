@@ -1,4 +1,4 @@
-// Resumo técnico das 39 aulas da base: o que o material dos professores da UFPel ensina, com palavras próprias e já corrigido para a regra de hoje.
+// Resumo técnico das aulas da base: o que o material dos professores da UFPel ensina, com palavras próprias e já corrigido para a regra de hoje.
 // Formato: id: [[conceito, explicação]]. As aulas tra-* não vêm da UFPel: as fontes delas estão em trechos.js.
 window.Resumo = {
   'bas-mapa': [
@@ -223,6 +223,42 @@ window.Resumo = {
     ['Vermelho', 'Há conferência dos documentos e da mercadoria. É preciso preparar a carga para a vistoria, e isso tem custo.'],
     ['Cinza', 'Inclui um procedimento especial para investigar indício de fraude, inclusive no preço. Pode ser demorado.'],
     ['Exigência fiscal', 'É o pedido do fiscal para corrigir, explicar ou pagar algo. Enquanto não é respondida, o despacho fica parado.'],
+  ],
+  'trb-mapa': [
+    ['Imposto e contribuição', 'O ICMS e o IPI são impostos: o dinheiro vai para o caixa geral do governo. O PIS e a Cofins são contribuições: a lei liga o dinheiro à seguridade social e ao seguro-desemprego.'],
+    ['Fato gerador', 'É o acontecimento que faz o imposto nascer. No ICMS, a saída da mercadoria. No IPI, a saída da fábrica ou o desembaraço na importação. No PIS e na Cofins, ter receita.'],
+    ['Base e alíquota', 'Base é o valor sobre o qual se calcula. Alíquota é a taxa. O imposto é a base vezes a alíquota.'],
+    ['Quem não entra nessa regra', 'A empresa do Simples Nacional paga uma guia única, com taxa que depende do faturamento. As contas destas aulas são para as outras empresas.'],
+    ['O que vem depois', 'A CBS substitui PIS e Cofins em março de 2027. O IBS substitui o ICMS aos poucos, de 2029 a 2033. O IPI vai a zero para quase tudo.'],
+  ],
+  'trb-icms': [
+    ['Não cumulatividade', 'Está na Constituição, artigo 155: o que se deve em cada operação é compensado com o que foi cobrado nas anteriores.'],
+    ['Entre estados', 'A taxa é de 12%. Ela cai para 7% quando a mercadoria sai do Sul ou do Sudeste, menos o Espírito Santo, para Norte, Nordeste, Centro-Oeste ou Espírito Santo.'],
+    ['Importado entre estados', 'A taxa é de 4% para bem importado que não foi industrializado aqui, ou que tem mais de 40% de conteúdo importado.'],
+    ['Cada produto tem a sua regra', 'A taxa de 17% é a geral do Rio Grande do Sul. Alimento, combustível e outros têm taxa ou base própria. Consulte a regra do estado pelo produto antes de fazer preço.'],
+    ['Isenção e crédito', 'Em regra, venda isenta dentro do país obriga a cancelar o crédito da compra. A exportação é a exceção: o crédito continua.'],
+  ],
+  'trb-ipi': [
+    ['O que é industrializar', 'São cinco casos: transformar, beneficiar, montar, reembalar para venda e renovar. O artigo 4 do regulamento do IPI traz a lista.'],
+    ['Quem paga', 'A fábrica, o importador e quem a lei compara a eles. O importador paga ao liberar a carga e pode cobrar de novo quando revende.'],
+    ['Seletividade', 'A Constituição manda cobrar menos do que é essencial e mais do que não é. Por isso a comida costuma ter zero e o cigarro paga muito.'],
+    ['Muda por decreto', 'O governo pode alterar a taxa sem esperar o ano seguinte. Só precisa respeitar noventa dias para começar a cobrar um aumento.'],
+    ['Exportação', 'O produto industrializado que vai para o exterior é imune. Na venda à trading, o IPI fica suspenso até a carga sair.'],
+  ],
+  'trb-pis': [
+    ['As leis', 'No regime não cumulativo, o PIS está na Lei 10.637, de 2002, e a Cofins, na Lei 10.833, de 2003. No cumulativo, valem as leis 9.715 e 9.718, de 1998.'],
+    ['O que dá crédito', 'Mercadoria para revenda, insumos da produção, energia elétrica, aluguel pago a empresa, máquinas e frete da venda. Salário não dá crédito.'],
+    ['ICMS fora da base', 'O Supremo decidiu que o ICMS não é receita da empresa. Desde 2023, ele também não entra na conta do crédito.'],
+    ['Venda e importação têm taxas diferentes', 'Na venda dentro do país, as taxas são 1,65% e 7,6%. Na importação, são 2,1% e 9,65%, sobre o valor aduaneiro.'],
+    ['Quem escolhe o regime', 'Ele acompanha o imposto de renda. Lucro real costuma ser não cumulativo, e lucro presumido, cumulativo. Há exceções por setor.'],
+  ],
+  'trb-exporta': [
+    ['Onde está escrito', 'Na Constituição: artigo 149 para PIS e Cofins, artigo 153 para o IPI e artigo 155 para o ICMS.'],
+    ['Exportação direta e indireta', 'Na direta, a própria empresa registra a exportação. Na indireta, ela vende no Brasil a uma trading, que exporta. As duas ficam sem os quatro impostos, se as regras forem cumpridas.'],
+    ['Fim específico de exportação', 'A carga vai da fábrica direto para o embarque ou para um recinto alfandegado, por conta da trading. A nota precisa trazer essa informação.'],
+    ['O crédito que sobra', 'Quem exporta não tem débito para descontar. O crédito federal pode pagar outros tributos federais ou ser pedido em dinheiro. O do ICMS depende do estado e costuma demorar mais.'],
+    ['A conta exata e a planilha da aula', 'A planilha do curso tira 18% e 9,25% do preço cheio. A lei atual calcula os 9,25% sem o ICMS. A diferença é pequena, mas aparece em volume grande.'],
+    ['O que muda para a trading em 2027', 'Para comprar sem CBS, a lei nova pede que a trading tenha certificação OEA, patrimônio mínimo de R$ 1 milhão e outras condições. Há advogados que dizem que a Constituição já garante o direito sem isso.'],
   ],
   'imp-va': [
     ['Primeiro método', 'É o valor da transação: o preço pago ou a pagar, com os ajustes. É usado na grande maioria das importações.'],

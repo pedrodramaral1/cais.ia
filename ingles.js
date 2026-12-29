@@ -137,5 +137,5 @@ window.TelaIngles = function (K) {
     for (const x of C) { abrir(x.id); for (let r = 0; r < 5; r++) { A.ingvolta(r); const n = fila().length; ve(`${x.id}: volta ${r + 1} tem fala`, n >= 3); if (r === 0) for (const o of [...$$('.tres .opc')]) if (o.textContent === alvo(x.falas[0][1])) { A.ingop(o.textContent, o); break; } if (r === 4) { ve(`${x.id}: três tempos, cada vez menor`, n === 3 && TEMPOS.every((t, k) => !k || t < TEMPOS[k - 1])); A.ingconta(); ve(`${x.id}: o relógio começa e o texto fica escondido`, !!$('.relogio') && !$('.roteiro')); A.ingparou(); ve(`${x.id}: depois de falar, a conversa aparece para corrigir`, $$('.roteiro li').length === x.falas.length && !relogio); } if (r === 2) ve(`${x.id}: a resposta começa escondida`, !$('.fala')); for (let k = 0; k < n; k++) A.ingprox(); ve(`${x.id}: volta ${r + 1} termina`, r < 4 ? !!$('[data-e^="ingvolta:"].cheia') : $$('.ops .opc').length === 3); } }
     para();
   }
-  return { abrir: a => (a ? abrir(a) : void indice()), lista, A, rotas: () => ['p/ingles', ...C.map(x => 'p/ingles/' + x.id)], teste };
+  return { abrir: a => (a ? abrir(a) : void indice()), lista, A, doDia: n => C[((n % C.length) + C.length) % C.length], rotas: () => ['p/ingles', ...C.map(x => 'p/ingles/' + x.id)], teste };
 };

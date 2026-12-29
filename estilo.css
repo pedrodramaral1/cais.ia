@@ -241,3 +241,4 @@ body::before{content:'';position:fixed;z-index:6;left:0;right:0;top:0;height:env
 @media(min-width:900px){.gru summary{padding:4px 12px;min-height:44px;margin-top:12px;border:0;font-size:16px;color:var(--fraca)}.gru summary small,.assuntos button small{display:none}.gru[open] button{padding-left:12px}}
 /* a aula começa pelo essencial */
 .resumo{margin:16px 0 24px;padding:16px;border-radius:16px;background:var(--sup)}.resumo h3{margin:0 0 8px;font-size:18px}.resumo ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}.resumo li{padding-left:16px;border-left:3px solid var(--luz);font-size:18px;line-height:1.45}
+.pg.diario header h2{font-size:clamp(26px,7.4vw,44px);line-height:1.15}.diario .tit{margin-bottom:8px}.diario .cz{min-width:0}

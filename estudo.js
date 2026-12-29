@@ -50,9 +50,9 @@ window.Estudo = function (K) {
     const META = { ingles: 'Cada conversa ensina a frase e a regra de comércio por trás dela.', tudo: 'Abra quando a base não responder a sua dúvida, ou quando a faculdade cobrar. Não precisa ler em ordem.', material: `Os ${AC.reduce((a, m) => a + m.a.length, 0)} arquivos do curso. Servem para tirar dúvida: as aulas já trazem o que importa deles.` };
     const resto = l => l.map(k => M.find(m => m.id === k)).map(m => [m, m.topicos.map(t => t.id).filter(id => !B.includes(id))]).filter(([, ids]) => ids.length).map(([m, ids]) => grupo(m.id, m.nome, '', ids, ids.map(id => item(id)).join('') + baixar(ids, m.nome))).join('');
     const C = {
-      base: () => TR.map((e, i) => grupo('e' + i, `${i + 1}. ${e.nome}`, e.sei, e.ids)).join('') + '<div class="acoes baixa"><button class="pil" data-ir="p/metodo">Como estudar</button></div>',
+      base: () => `<div class="acoes baixa"><button class="pil cheia" data-ir="p/dia">Para aprender hoje</button></div>` + TR.map((e, i) => grupo('e' + i, `${i + 1}. ${e.nome}`, e.sei, e.ids)).join('') + '<div class="acoes baixa"><button class="pil" data-ir="p/metodo">Como estudar</button></div>',
       ingles: () => IN.lista() + '<h3 class="tit">Uma frase por aula</h3><p class="meta" style="padding:0 0 6px">Olhe o português, fale em inglês e só então toque para conferir.</p>' + TR.map((e, i) => `<h3 class="tit">${esc(e.nome)}</h3>${e.ids.map(id => `<details class="dob"><summary><span><b>${esc(AU[id][5])}</b></span>${ico('baixo')}</summary><p class="en" lang="en">${esc(AU[id][4])}</p><div class="acoes fimen">${ouvir(id)}<button class="pil" data-ir="t/${id}">Abrir a aula</button></div></details>`).join('')}`).join(''),
-      tudo: () => `<h3 class="tit">Ajuda no trabalho</h3>${resto(['log', 'imp', 'cam', 'fin', 'neg', 'reg', 'cen'])}<h3 class="tit">Quando a faculdade cobrar</h3>${resto(M.map(m => m.id).filter(k => !['bas', 'tra', 'log', 'imp', 'cam', 'fin', 'neg', 'reg', 'cen'].includes(k)))}`,
+      tudo: () => `<h3 class="tit">Ajuda no trabalho</h3>${grupo('trb', 'Impostos', 'O que cada um é, quanto se paga e por que a exportação não paga.', [...M.find(m => m.id === 'trb').topicos.map(t => t.id), 'imp-va', 'imp-tributos', 'imp-2027'])}${resto(['log', 'imp', 'cam', 'fin', 'neg', 'reg', 'cen'])}<h3 class="tit">Quando a faculdade cobrar</h3>${resto(M.map(m => m.id).filter(k => !['bas', 'tra', 'log', 'imp', 'cam', 'fin', 'neg', 'reg', 'cen'].includes(k)))}`,
       material: () => AC.map((m, i) => { const on = aberto.has('m' + i); return `<section class="mt"><button class="mh" data-e="grupo:m${i}" aria-expanded="${on}"><span><b>${esc(semAno(m.n).replace(/\.pdf$/, ''))}</b></span><span class="fraca">${m.a.length}</span></button>${on ? `${m.a.map(a => arq(a)).join('')}<div class="acoes baixa"><a class="pil" href="${esc(m.u)}" target="_blank" rel="noopener">Abrir a pasta</a></div>` : ''}</section>`; }).join(''),
     };
     $('#mat').innerHTML = `<div class="seg">${[['base', 'Base'], ['ingles', 'Inglês'], ['tudo', 'Curso inteiro'], ...(AC.length ? [['material', 'Material']] : [])].map(([k, n]) => `<button data-e="lado:${k}" aria-pressed="${lado === k}">${n}</button>`).join('')}</div>${META[lado] ? `<p class="meta">${META[lado]}</p>` : ''}${C[lado]()}`;
@@ -161,6 +161,20 @@ window.Estudo = function (K) {
 
   /* ---------- como estudar ---------- */
   function telaMetodo() { const MT = window.Metodo, l = a => `<ol class="casoi metodo">${a.map(([n, q, fs]) => `<li><b>${esc(n)}</b><p>${esc(q)}</p>${fs.map(([f, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(f)}</a>`).join('')}</li>`).join('')}</ol>`; tela(`<div class="pg estreita"><header><div class="cz">${volta('estudar', 'Matérias')}<h2>Como estudar</h2></div></header><h3 class="tit">Comércio exterior</h3>${l(MT.comex)}<h3 class="tit">Inglês</h3>${l(MT.ingles)}<h3 class="tit">Um dia de estudo</h3>${tabela(MT.dia)}</div>`); }
+
+  /* ---------- para aprender hoje ---------- */
+  // o dia manda, e nada fica guardado: a partir de INI, uma aula por dia na ordem da base. A revisão são as aulas de 1, 7 e 30 dias antes
+  const INI = '2026-12-28', TEMPO = window.Metodo.dia.slice(1).map(x => x[2]), meio = s => new Date(s + 'T12:00:00'), nDia = k => Math.round((meio(dia(k)) - meio(INI)) / 864e5);
+  const doDia = n => ({ aula: B[((n % B.length) + B.length) % B.length], revisao: [1, 7, 30].filter(v => n - v >= 0).map(v => B[(n - v) % B.length]) });
+  function telaDia(a) {
+    const k = Math.max(Math.trunc(+a) || 0, -Math.max(nDia(0), 0)), n = nDia(k), d = doDia(n), t = T.get(d.aula), c = IN.doDia(n), nome = meio(dia(k)).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }), h = (x, m) => `<h3 class="tit">${x}<small class="fraca"> ${m}</small></h3>`;
+    tela(`<div class="pg estreita diario"><header><div class="cz">${volta('estudar', 'Matérias')}<h2>${k ? 'Para aprender' : 'Para aprender hoje'}</h2></div></header><p class="frase">${esc(nome[0].toUpperCase() + nome.slice(1))}</p>
+      ${d.revisao.length ? h('Responda de memória', TEMPO[0]) + d.revisao.map(id => `<details class="dob"><summary><span><b>${esc(T.get(id).p)}</b></span>${ico('baixo')}</summary><div class="dentro ler"><p>${esc(T.get(id).s)}</p><button class="pil" data-ir="t/${id}">Rever a aula</button></div></details>`).join('') : ''}
+      ${h('Aula do dia', TEMPO[1])}<section class="bloco"><h3>${esc(t.t)}</h3><p>${esc(AU[t.id][0])}</p><button class="pil cheia" data-ir="t/${t.id}">Abrir a aula</button></section>
+      ${h('Depois da aula, decida', '5 min')}<section class="bloco">${caso(t, 1).replace(/<h3>[^<]*<\/h3>/, '')}</section>
+      ${h('Inglês', TEMPO[2])}<section class="bloco"><h3>${esc(c.t)}</h3><p>${esc(c.onde)}</p><button class="pil" data-ir="p/ingles/${c.id}">Abrir a conversa</button></section>
+      <div class="acoes fimaula">${n > 0 ? `<button class="pil" data-ir="p/dia/${k - 1}">${ico('volta')}Dia anterior</button>` : ''}<button class="pil" data-ir="p/dia/${k + 1}">Dia seguinte${ico('frente')}</button>${k ? '<button class="pil" data-ir="p/dia">Hoje</button>' : ''}</div></div>`);
+  }
 
   /* ---------- conduzir um embarque ---------- */
   // a história e a conta são de embarque.js. Aqui só se guarda o sorteio e as escolhas; a perda sobe no navio como contêiner vermelho
@@ -303,7 +317,7 @@ window.Estudo = function (K) {
   const falar = t => ('speechSynthesis' in window ? `<button class="pil" data-e="fala" data-fala="${esc(t)}">${ico('som')}Ouvir</button>` : ''); let pedNots = 0;
   const PN = window.TelaPanorama({ $, $$, ico, esc, f, tela, tabela, data, dia, hora, falar, D: () => D, salvaD, mudo: () => mudo, fetchBC: s => N.bc(s), buscaNots: async () => { if (mudo || Date.now() - pedNots < 6e5) return; pedNots = Date.now(); await noticias(); } }); Object.assign(A, PN.A);
   const IN = window.TelaIngles({ $, $$, ico, esc, tela, ir, avisar, RAPIDO, opcoes: resolver, mistura, volta }); Object.assign(A, IN.A);
-  const PRT = { embarque: telaEmbarque, operacao: telaOperacao, documentos: () => { docs = null; telaDocumentos(); }, classificar: telaClassificar, casos: telaCasos, contas: telaContas, metodo: telaMetodo, ingles: IN.abrir };
+  const PRT = { embarque: telaEmbarque, operacao: telaOperacao, documentos: () => { docs = null; telaDocumentos(); }, classificar: telaClassificar, casos: telaCasos, contas: telaContas, metodo: telaMetodo, dia: telaDia, ingles: IN.abrir };
   function abrir(aba, arg) { window.speechSynthesis?.cancel(); if (aba === 't') return void telaTopico(arg); if (aba === 'p') { const [a, b] = arg.split('/'); const sai = (PRT[a] || telaPraticar)(b); return typeof sai === 'function' ? sai : undefined; } if (aba === 'praticar') return void telaPraticar(); if (aba === 'hoje') return void telaHoje(arg); if (aba === 'noticias') return void PN.abrir(arg); if (aba === 'venko') return VK.abrir(arg); return telaMaterias(arg); }
 
   async function teste(espera) {
@@ -327,5 +341,5 @@ window.Estudo = function (K) {
     for (const c of ['64041100', '72083700', '87034000', '22042100']) { await telaNcm(c); await espera(20); if (/NaN|undefined/.test($('#tela').innerText)) erros.push(c + ': texto quebrado'); if ($('#tela').scrollWidth > $('#tela').clientWidth + 1) erros.push(c + ': rola para o lado'); }
     [CH, CD].forEach((k, i) => (antes[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, antes[i]))); S = disco(CH, novo()); D = disco(CD, { com: {} }); return erros;
   }
-  return { abrir, toque, escreve, teste, ocupado: () => ocupado, quieto: v => { mudo = v; }, rotas: () => [...VK.rotas(), ...PN.rotas(), ...IN.rotas(), 'estudar', 'praticar', 'hoje', 'hoje/novidades', ...[...Object.keys(PR), 'metodo'].map(k => 'p/' + k), ...Object.keys(P.contas).map(k => 'p/contas/' + k), ...T.keys()].map(k => (T.has(k) ? 't/' + k : k)) };
+  return { abrir, toque, escreve, teste, ocupado: () => ocupado, quieto: v => { mudo = v; }, rotas: () => [...VK.rotas(), ...PN.rotas(), ...IN.rotas(), 'estudar', 'praticar', 'hoje', 'hoje/novidades', ...[...Object.keys(PR), 'metodo', 'dia', 'dia/40'].map(k => 'p/' + k), ...Object.keys(P.contas).map(k => 'p/contas/' + k), ...T.keys()].map(k => (T.has(k) ? 't/' + k : k)) };
 };
