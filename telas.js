@@ -116,7 +116,7 @@
   // o que é dado do governo e o que é chute, dito antes dos campos
   function origemDados() {
     const o = op.fonte; if (!o) return op.exemplo ? '<p class="veio largo">Exemplo para treinar, com preço e frete inventados. Para usar um produto real, ache ele em Mercado.</p>' : '';
-    const p = o.pais ? `Preço${op.frete ? ' e frete são' : ' é'} a média do que o Brasil pagou em 12 meses, até ${ate(o.ate)}. Quem mais vendeu: ${esc(o.pais)}, com ${f(o.parte * 100, 0)}%.` : 'O Brasil quase não importou este produto em 12 meses: escreve o preço do seu fornecedor.';
+    const p = o.pais ? `Preço${op.frete ? ' e frete são' : ' é'} a média do que o Brasil pagou em 12 meses, até ${ate(o.ate)}. Quem mais vendeu: ${esc(o.pais)}, com ${f(o.parte * 100, 0)}%.` : 'O Brasil quase não importou este produto em 12 meses: escreva o preço do seu fornecedor.';
     return `<div class="veio largo"><b>${esc(o.oficial)}</b><p>${p}</p><p>${o.livre ? `Vem do Mercosul: não paga Imposto de Importação se tiver certificado de origem. De outro país seria ${mostra(o.ii)}%.` : 'Imposto de Importação, IPI, PIS e Cofins são os deste código.'}</p><p class="fraca">Quantidade, custos no Brasil, ICMS e prazos são suposição. Troque pelos seus.</p></div>`;
   }
   const vende = () => { const i = C.INCOTERMS[op.incoterm]; return i.tributos ? 'O vendedor paga tudo, até o imposto daqui.' : i.entrega ? 'O vendedor paga até a sua cidade. Você paga os impostos.' : i.frete ? `O vendedor paga a viagem${i.seguro ? ' e o seguro' : ''}, mas se a carga se perder no caminho o prejuízo é seu.` : i.origem ? 'O vendedor paga até embarcar. A viagem, o seguro e o risco são seus.' : 'O vendedor só entrega na porta dele. O resto é com você.'; };
