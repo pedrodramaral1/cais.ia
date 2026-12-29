@@ -48,7 +48,7 @@ window.TelaVenko = function (K) {
       const g = 'en-US';
       return `<h3>Como se negocia</h3>${linhas(p.jeito)}<h3>Como cumprimentar</h3><p class="en">${esc(m.oi[0])}</p><p>${esc(m.oi[1])}</p>
         <h3>A primeira mensagem</h3><p class="en msg" lang="${g}">${esc(m.msg[0])}</p><div class="acoes">${falar(m.msg[0], g)}</div><p class="fraca nota">${esc(m.msg[1])}</p>
-        <h3>O que ouve e o que responder</h3><ul class="falas">${m.conversa.map(([a, b, c]) => `<li><p class="en" lang="${g}">${esc(a)}</p><p>${esc(b)}</p><p class="serve"><b>Responde</b><span lang="${g}">${esc(c)}</span></p><div class="acoes">${falar(c.replace(/\s*\([^)]*\)/g, ''), g)}</div></li>`).join('')}</ul>
+        <h3>O que você ouve e o que responder</h3><ul class="falas">${m.conversa.map(([a, b, c]) => `<li><p class="en" lang="${g}">${esc(a)}</p><p>${esc(b)}</p><p class="serve"><b>Você responde</b><span lang="${g}">${esc(c)}</span></p><div class="acoes">${falar(c.replace(/\s*\([^)]*\)/g, ''), g)}</div></li>`).join('')}</ul>
         <div class="erro"><b>${ico('x')}O erro que custa caro</b><p>${esc(p.erro)}</p></div><h3>O que evitar</h3>${pronto(m.nunca)}${fontes([...p.f.filter(x => !/paga|pagamento/i.test(x[0])), ...m.fc])}<p class="fraca nota">Costume é tendência do lugar, não regra sobre cada pessoa. As falas são exemplos.</p>`;
     },
     venda: (k, p, m) => `<h3>Regra de cada produto</h3><div id="compra">${compra(k)}</div><h3>O que perguntar</h3>${pronto(m.perguntas)}<h3>Da regra ao embarque</h3><ol class="vend">${m.passos.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>

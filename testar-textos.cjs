@@ -9,4 +9,7 @@ for (const f of [...fs.readdirSync(__dirname).filter(f => f.endsWith('.js') && !
 }
 globalThis.window = {}; const C = require('./venko-cultura.js');
 for (const k in C) for (const [t] of C[k].ideias) if (t.split(' ').length >= 4) ok++; else { ruim++; console.log('TÍTULO SOLTO', k, t); }
+// a primeira mensagem começa pela saudação do país, antes da apresentação
+const M = require('./venko-mais.js') || window.VenkoMais, OI = { china: 'Nín hǎo', india: 'Namaste', arabia: 'As-salamu alaykum', emirados: 'As-salamu alaykum', egito: 'As-salamu alaykum', senegal: 'As-salamu alaykum', eua: 'Hi ', mexico: 'Buenos días', peru: 'Buenos días', costarica: 'Buenos días', nigeria: 'Good morning', alemanha: 'Guten Tag' };
+for (const k in C) if (OI[k] && M[k].msg[0].startsWith(OI[k])) ok++; else { ruim++; console.log('SEM A SAUDAÇÃO DO PAÍS', k); }
 console.log(`${ok} certos, ${ruim} errados`); process.exit(ruim ? 1 : 0);
