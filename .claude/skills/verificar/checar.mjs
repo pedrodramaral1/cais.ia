@@ -129,7 +129,7 @@ for (const L of LARGURAS) {
   await avaliar(`document.getAnimations().forEach(a=>{try{if(a.effect&&a.effect.getTiming().iterations!==Infinity)a.finish();}catch(e){}})`);
   if (FOTOS) { mkdirSync(join(AQUI, 'saida'), { recursive: true }); const s = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(AQUI, 'saida', L.nome + '.png'), Buffer.from(s.data, 'base64')); }
   for (const f of await avaliar(CHECAR.replace('__LARGURA__', String(L.w)))) falhas.push({ largura: L.nome, ...f });
-  if (L === LARGURAS[0]) {
+  if (L === LARGURAS[0] || L === LARGURAS.at(-1)) { // no celular alguns botões se escondem: percorre as telas também no computador
     try {
       const r = await avaliar(`typeof window.__autoteste === 'function' ? Promise.resolve(window.__autoteste()) : null`);
       if (Array.isArray(r)) for (const d of r) falhas.push({ largura: L.nome, regra: 'autoteste do app', detalhe: String(d) });

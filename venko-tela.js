@@ -2,7 +2,7 @@
 window.TelaVenko = function (K) {
   'use strict';
   const { $, $$, f, ico, esc, tela, item, tabela, data, dia, opcoes, dolar, D } = K, V = window.Venko, M = window.VenkoMais, R = window.Rotas, N = window.NCM, TEM = 'speechSynthesis' in window;
-  const PARTES = { trabalho: 'O trabalho', produtos: 'Produtos', venda: 'A venda', rotas: 'Rotas do navio', mesa: 'Treinar na mesa' }, ABAS = { cultura: 'Cultura', pessoa: 'Pessoa', mercado: 'Mercado', venda: 'Venda', lembrar: 'Lembrar' }, NIVEL = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, CU = window.VenkoCultura, LINGUA = { mexico: 'es-MX', peru: 'es-MX', costarica: 'es-MX', senegal: 'fr-FR' }, SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const PARTES = { trabalho: 'O trabalho', produtos: 'Produtos', venda: 'A venda', rotas: 'Rotas do navio', mesa: 'Treinar na mesa' }, ABAS = { cultura: 'Cultura', pessoa: 'Pessoa', mercado: 'Mercado', venda: 'Venda', lembrar: 'Lembrar' }, NIVEL = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, CU = window.VenkoCultura, SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   for (const k in M) V.paises[k].folga = M[k].folga;
   const vendas = () => D().vk || window.VenkoVendas, meses = () => { const a = vendas().ate; return `janeiro a ${['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+a.slice(5)]} de ${a.slice(0, 4)}`; };
   const vendeu = (cap, cx) => (vendas().l[cap] || []).find(x => x[0] === cx), dol = m => (m >= 1000 ? `US$ ${f(m / 1000, 1)} bilhões` : `US$ ${f(m, m < 10 ? 1 : 0)} milhões`), ton = t => (t >= 1000 ? `${f(t / 1000, 1)} milhões de toneladas` : `${f(t, 0)} mil toneladas`);
@@ -16,7 +16,7 @@ window.TelaVenko = function (K) {
   const fila = () => { const l = Object.keys(V.paises).map(k => [k, V.relogio(V.paises[k])]); return [l.filter(x => x[1].aberto).sort((a, b) => Math.abs(a[1].dif) - Math.abs(b[1].dif)), l.filter(x => !x[1].aberto).sort((a, b) => a[1].falta - b[1].falta)]; };
   const quando = r => (r.aberto ? 'aberto' : r.falta < 60 ? `abre em ${r.falta}\u00a0min` : r.falta < 1440 ? `abre em ${Math.round(r.falta / 60)}\u00a0h` : `abre ${r.abre}`);
   const paisesHtml = () => fila().map((l, i) => (l.length ? `<h3>${i ? 'Fechados agora' : 'Abertos agora'}</h3>${l.map(([k]) => `<button class="vki" data-ir="venko/${k}" ${k === id ? 'aria-current="page"' : ''}><b>${V.paises[k].n}</b><span data-rel="${k}"></span></button>`).join('')}` : '')).join('');
-  const lista = () => `<nav class="vkl" aria-label="Partes da etapa Venko"><h2>Venko</h2>${Object.entries(PARTES).map(([k, n]) => `<button class="vki" data-ir="venko/${k}" ${k === id ? 'aria-current="page"' : ''}><b>${n}</b></button>`).join('')}<div id="vkp">${paisesHtml()}</div></nav>`;
+  const lista = () => `<nav class="vkl" aria-label="Partes da etapa Venko"><h2>Venko</h2><div id="vkp">${paisesHtml()}</div><h3>Trabalho e vendas</h3>${Object.entries(PARTES).map(([k, n]) => `<button class="vki" data-ir="venko/${k}" ${k === id ? 'aria-current="page"' : ''}><b>${n}</b></button>`).join('')}</nav>`;
   const chave = () => fila().map(l => l.map(x => x[0]).join()).join('|');
   function bate() {
     const c = chave(), cx = $('#vkp'); if (cx && c !== ordem) { const foco = cx.contains(document.activeElement) && document.activeElement.dataset.ir; ordem = c; cx.innerHTML = paisesHtml(); if (foco) $(`#vkp [data-ir="${foco}"]`).focus({ preventScroll: true }); }
@@ -45,7 +45,7 @@ window.TelaVenko = function (K) {
       return `${linhas(m.mercado)}<h3>O que compra do Brasil</h3>${l.map(([c, v]) => `<div class="comp"><span>${esc(V.CAP[c])}</span><div><i style="width:${Math.max(1, v[1] / mx * 100)}%"></i></div><span class="val">${dol(v[1])}</span></div>`).join('')}<p class="fraca nota">Exportação do Brasil, ${meses()}.</p><h3>Antes de marcar uma ligação</h3>${linhas(m.fatos)}${fontes([...m.fm, ...(p.compras[0][3] && !m.fm.length ? [p.compras[0][3]] : []), ...m.fv.filter(x => /feriado|ramad|festas/i.test(x[0])), COMEX])}`;
     },
     pessoa(k, p, m) {
-      const g = LINGUA[k] || 'en-US';
+      const g = 'en-US';
       return `<h3>Como se negocia</h3>${linhas(p.jeito)}<h3>Como cumprimentar</h3><p class="en">${esc(m.oi[0])}</p><p>${esc(m.oi[1])}</p>
         <h3>A primeira mensagem</h3><p class="en msg" lang="${g}">${esc(m.msg[0])}</p><div class="acoes">${falar(m.msg[0], g)}</div><p class="fraca nota">${esc(m.msg[1])}</p>
         <h3>O que ouve e o que responder</h3><ul class="falas">${m.conversa.map(([a, b, c]) => `<li><p class="en" lang="${g}">${esc(a)}</p><p>${esc(b)}</p><p class="serve"><b>Responde</b><span lang="${g}">${esc(c)}</span></p><div class="acoes">${falar(c.replace(/\s*\([^)]*\)/g, ''), g)}</div></li>`).join('')}</ul>
@@ -89,7 +89,7 @@ window.TelaVenko = function (K) {
   let ultimo = ''; const sorteia = () => { const l = Object.keys(V.paises).filter(k => k !== ultimo); return (ultimo = l[Math.floor(Math.random() * l.length)]); };
 
   function abrir(arg) {
-    clearInterval(relogioT); listaY = $('.vkl')?.scrollTop ?? listaY; const [a, b] = (arg || '').split('/'), raiz = !a; if (V.paises[a] && ABAS[b]) aba = b; ordem = chave(); id = PARTES[a] || V.paises[a] ? a : 'trabalho'; const p = V.paises[id], q = V.produtos[b] ? b : 'arroz';
+    clearInterval(relogioT); listaY = $('.vkl')?.scrollTop ?? listaY; const [a, b] = (arg || '').split('/'), raiz = !a; if (V.paises[a] && ABAS[b]) aba = b; ordem = chave(); id = PARTES[a] || V.paises[a] ? a : fila().flat()[0][0]; const p = V.paises[id], q = V.produtos[b] ? b : 'arroz';
     conta ||= { compra: 2300, estrada: 90, porto: 60, dolar: dolar() || 5.68, margem: 12, mar: 70, ton: 500 };
     tela(`<div class="pg vk ${raiz ? 'raiz' : ''}">${lista()}<article class="vkc"><header><div class="cz"><button class="volta" data-ir="venko" aria-label="Voltar para a lista">${ico('volta')}</button><h2>${id === 'produtos' ? esc(V.produtos[q].n) : p ? esc(p.n) : PARTES[id]}</h2></div></header>${p ? pais(id) : id === 'produtos' ? produto(q) : id === 'venda' ? venda() : id === 'mesa' ? mesa(sorteia()) : id === 'rotas' ? rotasTela() : trabalho()}</article></div>`);
     if ($('#rota')) R.mapa($('#rota'), p ? id : '', f, link); bate(); const nav = $('.vkl'), at = $('.vki[aria-current]'); if (!raiz) { nav.scrollTop = listaY; const n = nav.getBoundingClientRect(), i = at?.getBoundingClientRect(); if (i && (i.bottom > n.bottom - 8 || i.top < n.top)) nav.scrollTop += i.top - n.top - n.height / 2; } relogioT = setInterval(bate, 15000);

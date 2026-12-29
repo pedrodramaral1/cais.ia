@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cais</title>
 <meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cais"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icones/180.png"><meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpath d='M8 16h5v5H8z' fill='%23eee6d6'/%3E%3Cpath d='M13.500 16h5v5h-5zM8 10.500h5v5H8z' fill='%23d9361f'/%3E%3Cpath d='M19 16h5v5h-5z' fill='%231f9fb0'/%3E%3Cpath d='M4 22h25l-3 6H7z' fill='%23c49610'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7.500' fill='%23000'/%3E%3Cpath transform='translate(3.200 3.200) scale(.8)' d='M5 5h20v4.600H9.600v12.800H25V27H5zM15 13.700h9.600L28 16l-3.400 2.300H15z' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 // a escolha de claro ou escuro entra antes de a página pintar, para não piscar
 window.Tela = function (v) { var k = 'cais-tela', m = matchMedia('(prefers-color-scheme:light)'); try { if (v) localStorage.setItem(k, v); v = localStorage.getItem(k) || v || 'escuro'; } catch (e) { v = v || 'escuro'; } var c = v === 'claro' || (v === 'auto' && m.matches); document.documentElement.classList.toggle('claro', c); document.querySelector('meta[name=theme-color]').content = c ? '#ffffff' : '#000000'; return v; };

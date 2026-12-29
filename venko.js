@@ -67,7 +67,7 @@ window.Venko = (() => {
       paga: 'Carta de crédito irrevogável de banco peruano é o mais usado.', f: [CA('peruvian'), TB('peru'), TP('peru')] },
     costarica: { n: 'Costa Rica', cx: 'Costa Rica', cid: 'San José', tz: 'America/Costa_Rica', dias: [1, 2, 3, 4, 5], h: [8, 17],
       regra: 'Quem tem pressa parece fraco.',
-      jeito: [['Começo', 'Formal: sobrenome primeiro. Falar da família ajuda.'], ['Quem decide', 'Leva mais de uma conversa.'], ['Preço', 'Indireto e diplomático.'], ['O não', 'Vem como “está um pouco difícil”.'], ['Depois do sim', 'WhatsApp responde mais rápido que e-mail. Material em espanhol.']],
+      jeito: [['Começo', 'Formal: sobrenome primeiro. Falar da família ajuda.'], ['Quem decide', 'Leva mais de uma conversa.'], ['Preço', 'Indireto e diplomático.'], ['O não', 'Vem como “está um pouco difícil”.'], ['Depois do sim', 'WhatsApp responde mais rápido que e-mail.']],
       erro: 'Marcar viagem entre meados de dezembro e o fim de janeiro, ou perto da Semana Santa. Ninguém está no escritório.',
       cena: ['We need a little more time to think.', 'Pode ser verdade. Apertar agora derruba a confiança.', ['The price goes up tomorrow.', 'Of course. I will keep the offer open until Friday. May I call you on Thursday?', 'Then I will come back next year.'], 1, 'Você mostra calma e ainda assim deixa uma data na mesa.'],
       compras: [['1006', 'Em casca para o moinho? Que rendimento de grão inteiro pede?', 'Sem acordo com o Brasil: 3,5% em casca e 4% beneficiado. A tarifa já foi suspensa uma vez na justiça.', ['Arroz brasileiro na Costa Rica, adido do Mapa', AD + 'costa-rica/COSTARICAOARROZBRASILEIRONACOSTARICA.pdf']], ['1005', 'Amarelo para ração? Que toxina máxima?'], ['1201', 'Que porto e que tamanho de lote?']],
