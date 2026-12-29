@@ -7,7 +7,7 @@ from urllib.parse import quote, unquote
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAI = os.path.join(AQUI, 'paginas', 'doc')
 RAIZ = unquote(re.search(r"raiz: 'file:///([^']+)'", open(os.path.join(AQUI, 'local.js'), encoding='utf8').read()).group(1))
-FORA = {'2026-2 Oficina de Extensão II', '2026-2 Fundamentos de Pesquisa'}  # ele tirou em 28/12/2026; os arquivos continuam na pasta dele
+FORA = {'2026-2 Oficina de Extensão II', '2026-2 Fundamentos de Pesquisa', '2025-2 Pesquisa em Comércio Exterior'}  # ele tirou em 28/12/2026; os arquivos continuam na pasta dele
 WORD, PPT = ('.doc', '.docx', '.odt'), ('.ppt', '.pptx')
 TIPO = {**dict.fromkeys(WORD, 'Word'), **dict.fromkeys(PPT, 'PowerPoint'), '.pdf': 'PDF', '.xlsx': 'Excel', '.csv': 'Planilha', '.html': 'Aplicativo', '.rar': 'Vídeo compactado', '.md': 'Texto', '.jpg': 'Imagem', '.png': 'Imagem'}
 PS = r'''$ErrorActionPreference='Stop'
