@@ -118,7 +118,7 @@ window.Rotas = (() => {
 
   /* mapa de tocar. k = país, ou nada para o mundo todo com todos os pontos */
   function mapa(el, k, f, fonte, ini) {
-    const P = paises[k], C = window.Contornos, rs = P ? P.r : []; let ri = 0, pi = '', modo = 'globo', G = null; const v = { lon: P ? RG[0] : -20, lat: -12, z: 1, k: 0, vai: null };
+    const P = paises[k], C = window.Contornos, rs = P ? P.r : []; let ri = 0, pi = '', modo = 'mapa', G = null; const v = { lon: P ? RG[0] : -20, lat: -12, z: 1, k: 0, vai: null };
     const mil = m => f(Math.round(m / 100) * 100, 0), largo = () => el.clientWidth >= 560;
     function janela() {
       const q = largo() ? 1.9 : 1.15; if (pi) { const o = pontos[pi], h = o.vao || 34, w = h * q; return [o.p[0] - w / 2, -o.p[1] - h / 2, w, h]; } if (!P) return largo() ? [-125, -63, 270, 128] : [-100, -72, 215, 132];
@@ -137,7 +137,7 @@ window.Rotas = (() => {
     function pinta() {
       const usa = P ? rs[ri][3] : Object.keys(pontos), m = P ? milhas(rs[ri][2]) : 0;
       el.innerHTML = `<div class="mapa rtm"><div class="quadro">${modo === 'globo' ? `<canvas tabindex="0" role="img" aria-label="Globo${P ? ` com o caminho de Rio Grande até ${rs[ri][1]}` : ' com os canais e estreitos'}. As setas do teclado giram, mais e menos aproximam"></canvas><div class="lupa"><button data-z="1.5" aria-label="Aproximar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="${1 / 1.5}" aria-label="Afastar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>` : plano()}${pi ? `<button class="pil tudo" data-tudo>${P ? 'Ver a rota inteira' : 'Ver o mundo'}</button>` : ''}</div>
-        <div class="barra-m">${rs.length > 1 ? `<div class="filtros corre" role="group" aria-label="Caminho">${rs.map((r, i) => `<button class="pil" data-r="${i}" aria-pressed="${i === ri}">${r[0]}</button>`).join('')}</div>` : '<span></span>'}<div class="modo-m" role="group" aria-label="Ver em">${[['globo', 'Globo'], ['mapa', 'Mapa']].map(([m, n]) => `<button data-m="${m}" aria-pressed="${m === modo}">${n}</button>`).join('')}</div></div>
+        <div class="barra-m">${rs.length > 1 ? `<div class="filtros corre" role="group" aria-label="Caminho">${rs.map((r, i) => `<button class="pil" data-r="${i}" aria-pressed="${i === ri}">${r[0]}</button>`).join('')}</div>` : '<span></span>'}<div class="modo-m" role="group" aria-label="Ver em">${[['mapa', 'Mapa'], ['globo', 'Globo']].map(([m, n]) => `<button data-m="${m}" aria-pressed="${m === modo}">${n}</button>`).join('')}</div></div>
         <div class="ponto-txt" aria-live="polite">${pi ? ficha(pi) : ''}</div>${P ? `<div class="medida"><b class="num">${mil(m)}</b><span>milhas náuticas, ou ${mil(m * 1.852)} km. Cerca de <b>${Math.round(dias(m))} dias</b> de mar sem parar.<small>${rs[ri][4]}</small></span></div>` : ''}
         ${usa.length ? `<div class="filtros pts ${P ? 'corre' : ''}" role="group" aria-label="Pontos do caminho">${usa.map(n => `<button class="pil" data-p="${n}" aria-pressed="${n === pi}">${pontos[n].n}</button>`).join('')}</div>` : ''}</div>`;
       G = modo === 'globo' ? globo(el.querySelector('canvas'), P && rs[ri], v, usa, pi, escolhe) : null;
