@@ -120,20 +120,7 @@ window.Materias.push(
  { id: 'ges-pessoas', t: 'O que motiva uma equipe', r: 'Salário justo evita reclamação, mas não basta. Reconhecimento e desafio são o que mais motiva.',
    x: ['Recrutar por dentro é rápido, barato e motiva. Por fora traz ideia nova, com custo e adaptação.'], e: 'Equipes de comex são pequenas. Treinar alguém da casa no Portal Único costuma sair melhor que disputar profissional pronto.', a: 'Achar que aumento resolve falta de sentido no trabalho.', p: 'Para Herzberg, salário motiva?', s: 'Não. É fator higiênico: evita insatisfação, mas não gera motivação.' },
 ]},
-{ id: 'pes', nome: 'Pesquisa', area: 'metodo', topicos: [
- { id: 'pes-problema', t: 'Como criar uma pergunta de pesquisa', r: 'O tema é o assunto. O problema é uma pergunta clara sobre ele, dizendo quem, onde e quando.',
-   x: ['A introdução responde quatro coisas: o quê, a pergunta, o objetivo e o porquê. O objetivo geral responde à pergunta, e cada específico aparece nos resultados.'], e: 'Tema: câmbio e preços. Problema: como o câmbio se relacionou com o valor unitário das camisetas chinesas importadas e o preço ao consumidor, em período definido.', a: 'Pergunta que se responde com sim ou não.', p: 'Quando a delimitação está pronta?', s: 'Quando há recorte de quem, onde, quando e como.' },
- { id: 'pes-metodo', t: 'Como coletar dados', r: 'Alguns dados já existem, como os do IBGE e do Comex Stat. Outros você mesmo coleta, com entrevista ou questionário.',
-   x: ['Quanto ao objetivo: exploratória, descritiva ou explicativa. Faz pré-teste do questionário antes de aplicar.'], e: 'Vale exportar para o Chile? Secundário: Comex Stat e Trade Map. Primário: três conversas com importadores chilenos.', a: 'Dizer que uma coisa causou a outra porque andaram juntas.', c: ['O dólar e o preço da camiseta subiram juntos em dois anos. Pode escrever que...', ['O dólar causou a alta', 'Houve associação no período', 'Não há relação'], 1, 'Sem controlar imposto, frete e demanda, só dá para falar em associação.'], p: 'Por que fazer pré-teste?', s: 'Para achar pergunta confusa, ordem ruim e tempo excessivo antes de valer.' },
- { id: 'pes-citar', t: 'Como citar um autor', r: 'Citação curta vai entre aspas no texto. Citação longa vai separada. Mesmo com as suas palavras, o autor e o ano aparecem.',
-   x: ['Apud só quando não houve acesso ao original. Conclusão retoma a pergunta, responde, aponta limite e não traz dado novo.'], e: 'Relatório que diz "os dados não permitem afirmar" ganha confiança do diretor.', a: 'Paráfrase sem fonte. É plágio.', p: 'O que uma conclusão nunca deve trazer?', s: 'Dado novo nem citação nova.' },
-]},
-{ id: 'ext', nome: 'Oficina de Extensão', area: 'metodo', topicos: [
- { id: 'ext-jogos', t: 'Ensinar com jogos', r: 'A turma criou três jogos para explicar governo, Poderes e desigualdade a alunos de escola pública.',
-   x: ['Balança dos Poderes ensina freios e contrapesos. A Senda da República compara presidencialismo e parlamentarismo. Caminhos Cruzados esconde a regra da desigualdade até o fim.', 'O aprendizado vem da conversa depois.'], e: 'É o mesmo trabalho de explicar Incoterm a um cliente novo: experiência primeiro, nome técnico depois.', a: 'Explicar tudo antes de jogar.', p: 'Que ligação há entre separação dos Poderes e tarifa?', s: 'O Executivo muda a alíquota, o Legislativo faz a lei e o Judiciário pode anular.' },
- { id: 'ext-relatorio', t: 'Como escrever o relatório de extensão', r: 'Conte onde foi, o que o grupo fez, o que observou, como isso se liga à disciplina e o que você aprendeu.',
-   x: ['No currículo, vale dizer o que fez, para quem e onde: facilitação de oficinas sobre Constituição em escolas públicas da região sul.'], e: 'Em entrevista, uma cena concreta vale mais que "tenho boa comunicação".', a: 'Relatório que só descreve e não observa.', p: 'Quais as cinco partes do relatório?', s: 'Contexto, o que foi feito, observações, relação com a ementa e reflexão.' },
-]});
+);
 // O caminho, por prioridade: [etapa, o que se sabe fazer no fim, aulas, onde praticar, nome da prática, prova no papel].
 // Primeiro o processo inteiro, NCM, aduana, portos e números. O que não está aqui pode esperar e fica em Curso inteiro.
 window.Trilha = [

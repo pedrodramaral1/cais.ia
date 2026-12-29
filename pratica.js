@@ -91,7 +91,7 @@ window.Pratica = (function () {
     ['cambio', 'Proteger o câmbio', 'Calcula o que acontece se o dólar subir 10% até pagar.', 'Valor em risco, instrumento escolhido e por que não os outros.', 'fin-hedge', '#cambio'],
     ['documentos', 'Montar os documentos', 'Faça fatura, packing list e a lista de dados da DUIMP. Sem inventar número de declaração.', 'Os documentos concordam em quantidade, peso, valor, NCM, nomes e Incoterm.', 'log-documentos'],
     ['prazo', 'Montar o cronograma e o caixa', 'Do pedido ao recebimento da venda, com as datas de pagamento.', 'Dias de cada etapa, ciclo financeiro e quanto dinheiro próprio é preciso no pico.', 'con-ciclo'],
-    ['decisao', 'Decidir: importa ou não', 'Uma página para um diretor que tem três minutos.', 'Recomendação na primeira linha, custo, risco principal, o que faria mudar de ideia, fontes com data.', 'pes-citar']];
+    ['decisao', 'Decidir: importa ou não', 'Uma página para um diretor que tem três minutos.', 'Recomendação na primeira linha, custo, risco principal, o que faria mudar de ideia, fontes com data.', 'cen-bases']];
   return { contas, certa, documentos, ERROS, classificar, operacao };
 })();
 if (typeof module !== 'undefined') module.exports = window.Pratica;

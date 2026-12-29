@@ -7,6 +7,7 @@ from urllib.parse import quote, unquote
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAI = os.path.join(AQUI, 'paginas', 'doc')
 RAIZ = unquote(re.search(r"raiz: 'file:///([^']+)'", open(os.path.join(AQUI, 'local.js'), encoding='utf8').read()).group(1))
+FORA = {'2026-2 Oficina de Extensão II', '2026-2 Fundamentos de Pesquisa'}  # ele tirou em 28/12/2026; os arquivos continuam na pasta dele
 WORD, PPT = ('.doc', '.docx', '.odt'), ('.ppt', '.pptx')
 TIPO = {**dict.fromkeys(WORD, 'Word'), **dict.fromkeys(PPT, 'PowerPoint'), '.pdf': 'PDF', '.xlsx': 'Excel', '.csv': 'Planilha', '.html': 'Aplicativo', '.rar': 'Vídeo compactado', '.md': 'Texto', '.jpg': 'Imagem', '.png': 'Imagem'}
 PS = r'''$ErrorActionPreference='Stop'
@@ -30,6 +31,8 @@ def arquivos():
         if os.path.splitext(f)[1].lower() in TIPO:
             yield '', os.path.join(RAIZ, f)
     for m in sorted(os.listdir(RAIZ), reverse=True):
+        if m in FORA:
+            continue
         for a, _, fs in os.walk(os.path.join(RAIZ, m)):
             for f in fs:
                 if os.path.splitext(f)[1].lower() in TIPO:  # o resto é pedaço de download interrompido

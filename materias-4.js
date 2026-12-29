@@ -139,7 +139,6 @@ window.Videos = {
  'neg-harvard': [['The walk from no to yes', 'William Ury, um dos autores do método', 19, 2010, 'Hc6yi_FtoNo', 'O terceiro lado numa negociação. Em inglês, com legenda.']],
  'inv-vpl': [['VPL, TIR e payback', 'Professor Quintino', 17, 2025, 'pEG2K2ZLMVo', 'Os três no mesmo projeto. Pause e faça antes dele.']],
  'con-equilibrio': [['Ponto de equilíbrio', 'Professor Quintino', 11, 2023, 'HaxP8TU11eU', 'A conta com margem de contribuição.']],
- 'pes-problema': [['Do tema ao problema', 'Marcos Napolitano, professor da USP', 35, 2017, 'QjJHLW4_--E', 'Como estreitar um assunto até virar pergunta.']],
  'log-gargalos': [['Panamá e Suez', 'Sal Mercogliano, professor de história marítima, na FreightWaves', 13, 2023, 'eF96pjodJuI', 'O que acontece quando um corredor fecha. Em inglês.']],
  'log-aereo': [['Transporte aéreo internacional', 'Fabio Belau, profissional de comércio exterior', 34, 2026, 'zFOUXz1-Uhs', 'Peso cubado e tarifa.']],
 };
